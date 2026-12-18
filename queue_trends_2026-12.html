@@ -152,15 +152,25 @@
   // Users can independently enable or hide any location using the controls above.
   const MOBILE_START_COUNT = 10;
   let mobileVisibility = desktopVisibility.map(value => value === true);
+  let desktopCurrentVisibility = desktopVisibility.slice();
   let busiestPicked = false;
   let preference = 'auto';
+  let activeMode = null;
   let renderVersion = 0;
   let rangeKey = 'all';  // a key of windowFor(), or 'custom' after the user zooms or pans
-  let ownRelayout = false;
+  let ownRelayoutCount = 0;
 
   // Timestamps are naive KST strings; parsing them as local time keeps KST wall-clock maths.
   const ts = value => new Date(String(value).replace(' ', 'T')).getTime();
   const ys = trace => (trace.y && trace.y._inputArray) ? trace.y._inputArray : trace.y;
+  function getXTimes(trace) {
+    if (!trace || !trace.x) return [];
+    if (trace._xTimes && trace._xTimes.length === trace.x.length) return trace._xTimes;
+    const out = new Float64Array(trace.x.length);
+    for (let k = 0; k < trace.x.length; k++) out[k] = ts(trace.x[k]);
+    trace._xTimes = out;
+    return out;
+  }
   const pad = n => String(n).padStart(2, '0');
   const fmt = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const shortTime = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -168,12 +178,19 @@
 
   function dataBounds(graph) {
     let lo = Infinity, hi = -Infinity;
-    graph.data.forEach(t => { if (t.x && t.x.length) { lo = Math.min(lo, ts(t.x[0])); hi = Math.max(hi, ts(t.x[t.x.length - 1])); } });
+    graph.data.forEach(t => {
+      const xt = getXTimes(t);
+      if (xt.length) {
+        if (xt[0] < lo) lo = xt[0];
+        if (xt[xt.length - 1] > hi) hi = xt[xt.length - 1];
+      }
+    });
     return [lo, hi];
   }
 
   function windowFor(key, graph) {
     const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) return [lo, hi];
     const end = hi + 15 * 60e3;
     const midnight = new Date(hi); midnight.setHours(0, 0, 0, 0);
     const day = midnight.getTime();
@@ -196,9 +213,10 @@
       const visible = visibilityOverride && index in visibilityOverride ? visibilityOverride[index] : trace.visible;
       if (visible === 'legendonly' || visible === false) return null;
       const y = ys(trace);
+      const xt = getXTimes(trace);
       let latest = null, peak = null;
-      for (let k = 0; k < trace.x.length; k++) {
-        const x = ts(trace.x[k]);
+      for (let k = 0; k < xt.length; k++) {
+        const x = xt[k];
         if (x < from || x > to) continue;
         const v = y[k];
         if (v == null || !isFinite(v)) continue;
@@ -215,6 +233,8 @@
 
   // Layout keys for the selected time window plus a y-axis fitted to it, merged into one redraw.
   function rangeLayout(graph, visibilityOverride) {
+    const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) return {};
     const out = {};
     let from, to;
     if (rangeKey === 'custom') {
@@ -230,12 +250,13 @@
   }
 
   async function ownUpdate(fn) {
-    ownRelayout = true;
-    try { await fn(); } finally { ownRelayout = false; }
+    ownRelayoutCount++;
+    try { await fn(); } finally { ownRelayoutCount--; }
   }
 
   function pickBusiest(graph) {
     const [, hi] = dataBounds(graph);
+    if (!isFinite(hi)) return graph.data.map(() => false);
     const ranked = shownTraces(graph, hi - 86400e3, hi, Object.fromEntries(graph.data.map((_, i) => [i, true])))
       .sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1));
     const keep = new Set(ranked.slice(0, MOBILE_START_COUNT).map(item => item.index));
@@ -248,6 +269,14 @@
   }
 
   function renderRangeInfo(graph) {
+    const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) {
+      if (rangeNote) rangeNote.textContent = 'No queue readings in this month.';
+      if (chipLegend && resolvedMode() === 'mobile') {
+        chipLegend.innerHTML = '<div class="chip-help">No queue readings in this month.</div>';
+      }
+      return;
+    }
     const [from, to] = currentWindow(graph);
     if (rangeNote) rangeNote.textContent = `Showing ${shortTime(from)} to ${shortTime(to)} KST`;
     if (!chipLegend || resolvedMode() !== 'mobile') return;
@@ -354,7 +383,7 @@
       } else {
         setHeight(740);
         await ownUpdate(async () => {
-          if (traceIndices.length) await Plotly.restyle(graph, 'visible', desktopVisibility, traceIndices);
+          if (traceIndices.length) await Plotly.restyle(graph, 'visible', desktopCurrentVisibility, traceIndices);
           if (thisVersion !== renderVersion) return;
           await Plotly.relayout(graph, {
             'title.text': monthTitle,
@@ -378,6 +407,7 @@
         });
       }
       if (thisVersion === renderVersion) {
+        activeMode = mode;
         renderRangeInfo(graph);
         Plotly.Plots.resize(graph);
         shell.style.visibility = 'visible';
@@ -444,15 +474,24 @@
 
   if (locationSearch) locationSearch.addEventListener('input', filterLocations);
 
-  if (media.addEventListener) media.addEventListener('change', () => { if (preference === 'auto') applyMode(); });
-  else if (media.addListener) media.addListener(() => { if (preference === 'auto') applyMode(); });
-  window.addEventListener('resize', () => { if (preference === 'auto') applyMode(); });
+  if (media.addEventListener) media.addEventListener('change', () => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
+  else if (media.addListener) media.addListener(() => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const graph = document.getElementById(graphId);
+      if (!window.Plotly || !graph?.data) return;
+      if (preference === 'auto' && resolvedMode() !== activeMode) applyMode();
+      else Plotly.Plots.resize(graph);
+    }, 120);
+  });
 
   updateLocationCheckboxes();
   // A zoom, pan or range-slider drag by the user: drop the preset and refit the y-axis.
   function watchUserZoom(graph) {
     graph.on('plotly_relayout', async event => {
-      if (ownRelayout) return;
+      if (ownRelayoutCount > 0) return;
       const keys = Object.keys(event || {});
       if (!keys.some(key => key.startsWith('xaxis'))) return;
       rangeKey = event['xaxis.autorange'] ? 'all' : 'custom';
@@ -460,9 +499,12 @@
       await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
       renderRangeInfo(graph);
     });
-    // Legend clicks on desktop change which traces are shown; refit the y-axis to match.
+    // Legend clicks on desktop change which traces are shown; keep them and refit the y-axis.
     graph.on('plotly_restyle', async () => {
-      if (ownRelayout) return;
+      if (ownRelayoutCount > 0) return;
+      if (resolvedMode() === 'desktop') {
+        desktopCurrentVisibility = graph.data.map(trace => trace.visible === undefined ? true : trace.visible);
+      }
       await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
       renderRangeInfo(graph);
     });
