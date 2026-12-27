@@ -48,6 +48,14 @@
   .location-option span { min-width:0; overflow-wrap:anywhere; }
   body[data-mode="mobile"] .chart-wrap { margin:9px 8px 12px; padding:2px; border-radius:10px; }
   body[data-mode="mobile"] .footer { padding:0 10px 14px; font-size:10px; }
+  .notice { margin:12px 14px 0; padding:4px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; color:#451a03; font-size:13px; line-height:1.45; }
+  .notice summary { min-height:36px; display:flex; align-items:center; font-weight:750; cursor:pointer; }
+  .notice summary::before { content:"\26A0"; margin-right:7px; }
+  .notice ul { margin:0 0 8px; padding-left:20px; max-height:220px; overflow-y:auto; }
+  .notice li { margin:4px 0; overflow-wrap:anywhere; }
+  .notice a { color:#1d4ed8; }
+  .notice small { color:#92400e; font-size:12px; white-space:nowrap; }
+  body[data-mode="mobile"] .notice { margin:10px 8px 0; padding:4px 11px; }
   .range-bar { display:flex; gap:6px; padding:10px 14px 0; }
   .range-bar button { flex:1 1 0; min-width:0; max-width:130px; min-height:40px; padding:8px 2px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; font:650 13px system-ui,sans-serif; white-space:nowrap; cursor:pointer; }
   .range-bar button[aria-pressed="true"] { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
@@ -100,6 +108,7 @@
   <span class="month-label">MONTH</span>
   <span class="active" aria-current="page">2026-12</span>
 </nav>
+<details class="notice" open><summary>Check these spots: 1 renamed</summary><ul><li>쿠팡 인천47센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-28 04:46</small></li></ul></details>
 <section class="mobile-controls" aria-label="Mobile multi-location chart controls">
   <div class="mobile-control-row">
     <div>
