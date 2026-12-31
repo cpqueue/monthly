@@ -1,0 +1,531 @@
+<!-- queue 16713fbb6c42aeb8f07b45c53e3931ef4932262138118928e06f77bc05dd768e a2ba066a49220a8fc62710acfc2257bc39a4dc71d1d2decc22b7e4bcf50198b8 -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f8fafc" />
+<title>Queue Trends - 2027-01</title>
+<style>
+  :root { color-scheme: light; --ink:#172033; --muted:#64748b; --line:#e2e8f0; --blue:#2563eb; --panel:#fff; --page:#f8fafc; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 18px; background:#fff; border-bottom:1px solid var(--line); }
+  .brand { min-width:0; }
+  .brand-title { margin:0; font-size:18px; line-height:1.25; font-weight:750; }
+  .brand-subtitle { margin-top:3px; font-size:12px; color:var(--muted); }
+  .mode-switch { display:flex; flex-shrink:0; align-items:center; gap:3px; padding:3px; border:1px solid var(--line); border-radius:10px; background:#f1f5f9; }
+  .mode-switch button { border:0; border-radius:7px; background:transparent; color:#475569; padding:7px 10px; font:600 12px system-ui,sans-serif; cursor:pointer; }
+  .mode-switch button[aria-pressed="true"] { background:#fff; color:#1d4ed8; box-shadow:0 1px 3px #0f172a20; }
+  .month-nav { display:flex; align-items:center; gap:6px; overflow-x:auto; white-space:nowrap; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); scrollbar-width:thin; }
+  .month-label { color:var(--muted); font-size:12px; font-weight:700; margin-right:4px; }
+  .month-nav a, .month-nav span { display:inline-block; flex:0 0 auto; padding:7px 11px; border-radius:8px; background:#eef2f7; color:#334155; text-decoration:none; font-size:13px; font-weight:600; }
+  .month-nav .active { background:#1d4ed8; color:#fff; }
+  .mobile-controls { display:none; }
+  .chart-wrap { margin:12px 14px 20px; padding:8px; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 3px #0f172a0a; }
+  #chart-shell { visibility:hidden; }
+  .footer { padding:0 18px 18px; color:var(--muted); font-size:11px; text-align:right; }
+  body[data-mode="mobile"] { background:#f1f5f9; }
+  body[data-mode="mobile"] .topbar { padding:11px 12px; align-items:flex-start; gap:8px; }
+  body[data-mode="mobile"] .brand-title { font-size:16px; }
+  body[data-mode="mobile"] .brand-subtitle { font-size:11px; }
+  body[data-mode="mobile"] .mode-switch { gap:1px; }
+  body[data-mode="mobile"] .mode-switch button { padding:7px 7px; font-size:11px; }
+  body[data-mode="mobile"] .month-nav { padding:9px 12px; }
+  body[data-mode="mobile"] .mobile-controls { display:block; margin:10px 10px 0; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+  .mobile-control-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .mobile-control-title { color:#1e293b; font-size:13px; font-weight:750; }
+  .mobile-help { margin-top:3px; color:var(--muted); font-size:11px; line-height:1.35; }
+  .visible-count { flex:0 0 auto; color:#1d4ed8; font-size:12px; font-weight:750; white-space:nowrap; }
+  .location-panel { margin-top:9px; border-top:1px solid #eef2f7; padding-top:8px; }
+  .location-panel summary { min-height:34px; display:flex; align-items:center; color:#334155; font-size:12px; font-weight:700; cursor:pointer; }
+  .location-tools { display:flex; gap:7px; margin:7px 0; }
+  .location-tools button { min-height:36px; padding:6px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font:650 12px system-ui,sans-serif; cursor:pointer; }
+  #location-search { width:100%; min-height:40px; margin:2px 0 8px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#172033; font:13px system-ui,sans-serif; }
+  #location-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; max-height:250px; overflow-y:auto; overscroll-behavior:contain; padding:2px 2px 5px; }
+  .location-option { display:flex; align-items:center; gap:6px; min-width:0; min-height:36px; padding:5px 6px; border-radius:7px; background:#f8fafc; color:#334155; font-size:11px; line-height:1.25; cursor:pointer; }
+  .location-option[hidden] { display:none; }
+  .location-option input { flex:0 0 auto; width:17px; height:17px; margin:0; accent-color:#2563eb; }
+  .location-option span { min-width:0; overflow-wrap:anywhere; }
+  body[data-mode="mobile"] .chart-wrap { margin:9px 8px 12px; padding:2px; border-radius:10px; }
+  body[data-mode="mobile"] .footer { padding:0 10px 14px; font-size:10px; }
+  .notice { margin:12px 14px 0; padding:4px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; color:#451a03; font-size:13px; line-height:1.45; }
+  .notice summary { min-height:36px; display:flex; align-items:center; font-weight:750; cursor:pointer; }
+  .notice summary::before { content:"\26A0"; margin-right:7px; }
+  .notice ul { margin:0 0 8px; padding-left:20px; max-height:220px; overflow-y:auto; }
+  .notice li { margin:4px 0; overflow-wrap:anywhere; }
+  .notice a { color:#1d4ed8; }
+  .notice small { color:#92400e; font-size:12px; white-space:nowrap; }
+  body[data-mode="mobile"] .notice { margin:10px 8px 0; padding:4px 11px; }
+  .range-bar { display:flex; gap:6px; padding:10px 14px 0; }
+  .range-bar button { flex:1 1 0; min-width:0; max-width:130px; min-height:40px; padding:8px 2px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; font:650 13px system-ui,sans-serif; white-space:nowrap; cursor:pointer; }
+  .range-bar button[aria-pressed="true"] { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+  .range-bar button:focus-visible, .chip:focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
+  .range-note { padding:6px 16px 0; color:var(--muted); font-size:12px; }
+  .chip-legend { display:none; }
+  .chip { display:flex; align-items:center; gap:7px; min-height:40px; max-width:100%; padding:6px 11px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#1e293b; font:600 13px system-ui,sans-serif; text-align:left; cursor:pointer; }
+  .chip i { flex:0 0 auto; width:12px; height:12px; border-radius:3px; }
+  .chip b { color:#1d4ed8; font-weight:750; white-space:nowrap; }
+  .chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .chip-help { width:100%; color:var(--muted); font-size:12px; }
+  body[data-mode="mobile"] .chip-legend { display:flex; flex-wrap:wrap; gap:6px; margin:0 8px 10px; }
+  body[data-mode="mobile"] .modebar-container { display:none !important; }
+  body[data-mode="mobile"] .range-bar { padding:10px 8px 0; }
+  @media (max-width:430px) {
+    .topbar { padding-left:9px; padding-right:9px; }
+    body[data-mode="mobile"] .brand-title { font-size:14px; }
+    body[data-mode="mobile"] .brand-subtitle { max-width:155px; }
+    body[data-mode="mobile"] .mode-switch button { padding:7px 5px; font-size:10px; }
+    #location-list { grid-template-columns:1fr; }
+  }
+</style>
+<script>
+// Set the initial class before Plotly paints, avoiding a desktop-layout flash on phones.
+(function () {
+  try {
+    const pref = localStorage.getItem('queue-layout-preference') || 'auto';
+    const small = window.matchMedia('(max-width: 820px)').matches;
+    document.documentElement.dataset.initialMode = pref === 'auto' ? (small ? 'mobile' : 'desktop') : pref;
+  } catch (_) {
+    document.documentElement.dataset.initialMode = window.matchMedia('(max-width: 820px)').matches ? 'mobile' : 'desktop';
+  }
+})();
+</script>
+</head>
+<body data-mode="desktop">
+<script>document.body.dataset.mode = document.documentElement.dataset.initialMode || "desktop";</script>
+<header class="topbar">
+  <div class="brand">
+    <h1 class="brand-title">Waiting Queue Trends</h1>
+    <div class="brand-subtitle">2027-01 · Queue history in Korea Standard Time</div>
+  </div>
+  <div class="mode-switch" role="group" aria-label="Display layout">
+    <button type="button" data-pref="auto" aria-pressed="true">Auto</button>
+    <button type="button" data-pref="mobile" aria-pressed="false">Mobile</button>
+    <button type="button" data-pref="desktop" aria-pressed="false">Desktop</button>
+  </div>
+</header>
+<nav class="month-nav" aria-label="Choose month">
+  <span class="month-label">MONTH</span>
+  <a href="queue_trends_2026-12.html">2026-12</a><span class="active" aria-current="page">2027-01</span>
+</nav>
+<details class="notice" open><summary>Check these spots: 4 renamed</summary><ul><li>쿠팡 인천50센터_하차 → <b>쿠팡 인천47센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-29 13:50</small></li><li>쿠팡 인천 41 센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/32556" target="_blank" rel="noopener">32556</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천41센터_상차 → <b>쿠팡 인천50센터_상차</b> (<a href="https://store.nowwaiting.co/spots/48105" target="_blank" rel="noopener">48105</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천47센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-28 04:46</small></li></ul></details>
+<section class="mobile-controls" aria-label="Mobile multi-location chart controls">
+  <div class="mobile-control-row">
+    <div>
+      <div class="mobile-control-title">Multi-location chart</div>
+      <div class="mobile-help">Toggle locations to compare several queue trends at once.</div>
+    </div>
+    <div id="visible-count" class="visible-count" aria-live="polite">4 / 35 shown</div>
+  </div>
+  <details class="location-panel">
+    <summary>Show / hide locations</summary>
+    <div class="location-tools">
+      <button type="button" id="show-all">Show all</button>
+      <button type="button" id="hide-all">Hide all</button>
+    </div>
+    <input id="location-search" type="search" placeholder="Search locations..." aria-label="Search locations" />
+    <div id="location-list"><label class="location-option"><input type="checkbox" data-trace="0" /><span>쿠팡 경산1센터 (39984) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="1" /><span>쿠팡 경산 2 물류센터_상차 (31584) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="2" /><span>쿠팡 경산 2 물류센터_하차 (31583) · 2 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="3" /><span>쿠팡 고양3 물류센터_상차 (24736) · 3 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="4" /><span>쿠팡 고양3 물류센터_하차 (24737) · 8 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="5" /><span>쿠팡 김해1센터_하차 (54118) · 2 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="6" /><span>쿠팡 대구1센터 (54980) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="7" /><span>쿠팡 대구2센터 (54979) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="8" /><span>쿠팡 대구6센터 (54981) · 7 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="9" /><span>쿠팡 대구7센터_상차 (56563) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="10" /><span>쿠팡 대구7센터_하차 (56564) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="11" checked /><span>쿠팡 동탄1센터_하차 (54982) · 17 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="12" /><span>쿠팡 목천1_운영시간 (54983) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="13" /><span>밀크런 인천_하차 (42530) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="14" /><span>쿠팡 서울1센터_상차 (56567) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="15" /><span>쿠팡 서울1센터_하차 (54117) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="16" /><span>쿠팡 시흥3 물류센터_하차 (24735) · 7 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="17" /><span>쿠팡 안성5센터_하차 (49609) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="18" /><span>쿠팡 안성8센터_하차 (39085) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="19" /><span>쿠팡 여주 물류센터_하차 (21105) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="20" checked /><span>쿠팡 용인3센터_상차 (27758) · 24 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="21" /><span>쿠팡 이천2센터_하차 (56561) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="22" /><span>쿠팡 인천17센터_4층 영하18도_상차 (27757) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="23" checked /><span>인천17센터_5층 1도_상차 (43860) · 17 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="24" /><span>인천17센터_6층 1도_상차 (43861) · 6 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="25" /><span>인천17센터_7층 10도_상차 (43862) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="26" /><span>인천39센터_1,2층 냉동_영하18도_상차 (43927) · 2 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="27" checked /><span>쿠팡 인천39센터_3층 1도_상차 (25592) · 24 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="28" /><span>쿠팡 인천39센터_3층실온_상차 (44025) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="29" /><span>쿠팡 인천43센터_상차 (27759) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="30" /><span>쿠팡 인천43센터_하차 (27760) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="31" /><span>쿠팡 인천50센터_상차 (48105) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="32" /><span>쿠팡 창원1센터_하차 (58494) · 7 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="33" /><span>쿠팡 창원3센터_하차 (46772) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="34" /><span>쿠팡 천안8센터_상차 (59993) · 1 ahead</span></label></div>
+  </details>
+</section>
+<div class="range-bar" id="range-bar" role="group" aria-label="Time window">
+  <button type="button" data-range="12h">12h</button>
+  <button type="button" data-range="today">Today</button>
+  <button type="button" data-range="yesterday">Yesterday</button>
+  <button type="button" data-range="week">Week</button>
+  <button type="button" data-range="all" aria-pressed="true">All</button>
+</div>
+<div class="range-note" id="range-note" aria-live="polite"></div>
+<main id="chart-shell" class="chart-wrap">
+  <script src="https://cdn.plot.ly/plotly-4.4.0.min.js"></script><div id="queue-chart-202701" class="plotly-graph-div" style="width:100%"></div><script>(()=>{const [x,traces,layout]=[["2027-01-01T00:00:00","2027-01-01T00:10:00","2027-01-01T00:20:00"],[{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산1센터 (39984)","visible":"legendonly","y":[1,1,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산 2 물류센터_상차 (31584)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산 2 물류센터_하차 (31583)","visible":"legendonly","y":[0,2,2],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 고양3 물류센터_상차 (24736)","visible":"legendonly","y":[4,3,3],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 고양3 물류센터_하차 (24737)","visible":"legendonly","y":[8,8,8],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 김해1센터_하차 (54118)","visible":"legendonly","y":[null,1,2],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구1센터 (54980)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구2센터 (54979)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구6센터 (54981)","visible":"legendonly","y":[8,8,7],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구7센터_상차 (56563)","visible":"legendonly","y":[1,1,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구7센터_하차 (56564)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 동탄1센터_하차 (54982)","visible":true,"y":[20,18,17],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 목천1_운영시간 (54983)","visible":"legendonly","y":[1,1,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 인천_하차 (42530)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 서울1센터_상차 (56567)","visible":"legendonly","y":[1,1,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 서울1센터_하차 (54117)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 시흥3 물류센터_하차 (24735)","visible":"legendonly","y":[6,7,7],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안성5센터_하차 (49609)","visible":"legendonly","y":[5,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안성8센터_하차 (39085)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 여주 물류센터_하차 (21105)","visible":"legendonly","y":[1,1,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 용인3센터_상차 (27758)","visible":true,"y":[22,22,24],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 이천2센터_하차 (56561)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천17센터_4층 영하18도_상차 (27757)","visible":"legendonly","y":[1,1,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_5층 1도_상차 (43860)","visible":true,"y":[16,16,17],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_6층 1도_상차 (43861)","visible":"legendonly","y":[8,7,6],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_7층 10도_상차 (43862)","visible":"legendonly","y":[2,1,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천39센터_1,2층 냉동_영하18도_상차 (43927)","visible":"legendonly","y":[2,1,2],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천39센터_3층 1도_상차 (25592)","visible":true,"y":[21,23,24],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천39센터_3층실온_상차 (44025)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천43센터_상차 (27759)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천43센터_하차 (27760)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천50센터_상차 (48105)","visible":"legendonly","y":[0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 창원1센터_하차 (58494)","visible":"legendonly","y":[9,9,7],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 창원3센터_하차 (46772)","visible":"legendonly","y":[1,1,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 천안8센터_상차 (59993)","visible":"legendonly","y":[3,1,1],"type":"scatter"}],{"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"quiver":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"quiver"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternarygl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternarygl"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","map":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":60,"r":230,"t":80,"b":70},"legend":{"title":{"text":"Locations (Click to toggle, Double-click to isolate)"},"itemclick":"toggle","itemdoubleclick":"toggleothers","orientation":"v","x":1.02,"y":1},"xaxis":{"rangeslider":{"visible":true},"title":{"text":"Time (KST)"},"tickformat":"%m-%d %H:%M"},"yaxis":{"title":{"text":"Parties Ahead in Queue"},"rangemode":"tozero"},"title":{"text":"Waiting Queue Trends — 2027-01 (10-Minute Intervals)"},"hovermode":"closest","autosize":true,"height":740}];for(const trace of traces) trace.x=x;Plotly.newPlot("queue-chart-202701",traces,layout,{responsive:true,displaylogo:false,scrollZoom:true});})();</script>
+</main>
+<div class="chip-legend" id="chip-legend" aria-label="Shown locations"></div>
+<div class="footer">Negative values (closed / no data / errors) are displayed as gaps.</div>
+<script>
+(function () {
+  'use strict';
+  const graphId = 'queue-chart-202701';
+  const desktopVisibility = ["legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly"];
+  const monthTitle = 'Waiting Queue Trends — 2027-01 (10-Minute Intervals)';
+  const shell = document.getElementById('chart-shell');
+  const buttons = Array.from(document.querySelectorAll('[data-pref]'));
+  const media = window.matchMedia('(max-width: 820px)');
+  const locationList = document.getElementById('location-list');
+  const locationSearch = document.getElementById('location-search');
+  const visibleCount = document.getElementById('visible-count');
+  const locationCount = desktopVisibility.length;
+  const rangeBar = document.getElementById('range-bar');
+  const rangeNote = document.getElementById('range-note');
+  const chipLegend = document.getElementById('chip-legend');
+  // On mobile, start with the busiest locations of the last 24 hours (picked on first render).
+  // Users can independently enable or hide any location using the controls above.
+  const MOBILE_START_COUNT = 10;
+  let mobileVisibility = desktopVisibility.map(value => value === true);
+  let desktopCurrentVisibility = desktopVisibility.slice();
+  let busiestPicked = false;
+  let preference = 'auto';
+  let activeMode = null;
+  let renderVersion = 0;
+  let rangeKey = 'all';  // a key of windowFor(), or 'custom' after the user zooms or pans
+  let ownRelayoutCount = 0;
+
+  // Timestamps are naive KST strings; parsing them as local time keeps KST wall-clock maths.
+  const ts = value => new Date(String(value).replace(' ', 'T')).getTime();
+  const ys = trace => (trace.y && trace.y._inputArray) ? trace.y._inputArray : trace.y;
+  function getXTimes(trace) {
+    if (!trace || !trace.x) return [];
+    if (trace._xTimes && trace._xTimes.length === trace.x.length) return trace._xTimes;
+    const out = new Float64Array(trace.x.length);
+    for (let k = 0; k < trace.x.length; k++) out[k] = ts(trace.x[k]);
+    trace._xTimes = out;
+    return out;
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const shortTime = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function dataBounds(graph) {
+    let lo = Infinity, hi = -Infinity;
+    graph.data.forEach(t => {
+      const xt = getXTimes(t);
+      if (xt.length) {
+        if (xt[0] < lo) lo = xt[0];
+        if (xt[xt.length - 1] > hi) hi = xt[xt.length - 1];
+      }
+    });
+    return [lo, hi];
+  }
+
+  function windowFor(key, graph) {
+    const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) return [lo, hi];
+    const end = hi + 15 * 60e3;
+    const midnight = new Date(hi); midnight.setHours(0, 0, 0, 0);
+    const day = midnight.getTime();
+    switch (key) {
+      case '12h': return [hi - 12 * 3600e3, end];
+      case 'today': return [day, end];
+      case 'yesterday': return [day - 86400e3, day];
+      case 'week': return [hi - 7 * 86400e3, end];
+      default: return [lo, hi];
+    }
+  }
+
+  function currentWindow(graph) {
+    const range = graph._fullLayout.xaxis.range;
+    return [ts(range[0]), ts(range[1])];
+  }
+
+  function shownTraces(graph, from, to, visibilityOverride) {
+    return graph.data.map((trace, index) => {
+      const visible = visibilityOverride && index in visibilityOverride ? visibilityOverride[index] : trace.visible;
+      if (visible === 'legendonly' || visible === false) return null;
+      const y = ys(trace);
+      const xt = getXTimes(trace);
+      let latest = null, peak = null;
+      for (let k = 0; k < xt.length; k++) {
+        const x = xt[k];
+        if (x < from || x > to) continue;
+        const v = y[k];
+        if (v == null || !isFinite(v)) continue;
+        latest = v; if (peak == null || v > peak) peak = v;
+      }
+      return { index, latest, peak };
+    }).filter(Boolean);
+  }
+
+  function yRangeFor(graph, from, to, visibilityOverride) {
+    const peak = Math.max(0, ...shownTraces(graph, from, to, visibilityOverride).map(item => item.peak ?? 0));
+    return [0, Math.max(5, Math.ceil(peak * 1.08 + 1))];
+  }
+
+  // Layout keys for the selected time window plus a y-axis fitted to it, merged into one redraw.
+  function rangeLayout(graph, visibilityOverride) {
+    const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) return {};
+    const out = {};
+    let from, to;
+    if (rangeKey === 'custom') {
+      [from, to] = currentWindow(graph);
+    } else {
+      [from, to] = windowFor(rangeKey, graph);
+      out['xaxis.range'] = [fmt(from), fmt(to)];
+      out['xaxis.autorange'] = false;
+    }
+    out['yaxis.range'] = yRangeFor(graph, from, to, visibilityOverride);
+    out['yaxis.autorange'] = false;
+    return out;
+  }
+
+  async function ownUpdate(fn) {
+    ownRelayoutCount++;
+    try { await fn(); } finally { ownRelayoutCount--; }
+  }
+
+  function pickBusiest(graph) {
+    const [, hi] = dataBounds(graph);
+    if (!isFinite(hi)) return graph.data.map(() => false);
+    const ranked = shownTraces(graph, hi - 86400e3, hi, Object.fromEntries(graph.data.map((_, i) => [i, true])))
+      .sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1));
+    const keep = new Set(ranked.slice(0, MOBILE_START_COUNT).map(item => item.index));
+    return graph.data.map((_, index) => keep.has(index));
+  }
+
+  function markRangeButtons() {
+    if (!rangeBar) return;
+    rangeBar.querySelectorAll('button[data-range]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.range === rangeKey)));
+  }
+
+  function renderRangeInfo(graph) {
+    const [lo, hi] = dataBounds(graph);
+    if (!isFinite(lo) || !isFinite(hi)) {
+      if (rangeNote) rangeNote.textContent = 'No queue readings in this month.';
+      if (chipLegend && resolvedMode() === 'mobile') {
+        chipLegend.innerHTML = '<div class="chip-help">No queue readings in this month.</div>';
+      }
+      return;
+    }
+    const [from, to] = currentWindow(graph);
+    if (rangeNote) rangeNote.textContent = `Showing ${shortTime(from)} to ${shortTime(to)} KST`;
+    if (!chipLegend || resolvedMode() !== 'mobile') return;
+    const items = shownTraces(graph, from, to).sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1));
+    chipLegend.innerHTML = items.length
+      ? '<div class="chip-help">Sorted by peak in this window. Tap a location to hide it. Add more under Show / hide locations.</div>' +
+        items.map(item => {
+          const full = graph._fullData[item.index];
+          const color = (full && full.line && full.line.color) || '#64748b';
+          const name = String(graph.data[item.index].name).replace(/^쿠팡\s*/, '').replace(/\s*\(\d+\)\s*$/, '');
+          const value = item.peak == null ? 'no data' : `peak ${item.peak}`;
+          return `<button type="button" class="chip" data-trace="${item.index}"><i style="background:${esc(color)}"></i><span>${esc(name)}</span><b>${value}</b></button>`;
+        }).join('')
+      : '<div class="chip-help">No locations shown. Open Show / hide locations to pick some.</div>';
+  }
+
+  // Show or hide one trace, refitting the y-axis in the same redraw.
+  async function setTraceVisible(graph, index, shown) {
+    const value = shown ? true : 'legendonly';
+    const layout = rangeLayout(graph, { [index]: value });
+    await ownUpdate(() => Plotly.update(graph, { visible: [value] }, layout, [index]));
+    renderRangeInfo(graph);
+  }
+
+  try {
+    const saved = localStorage.getItem('queue-layout-preference');
+    if (saved === 'mobile' || saved === 'desktop' || saved === 'auto') preference = saved;
+  } catch (_) {}
+
+  function resolvedMode() {
+    return preference === 'auto' ? (media.matches ? 'mobile' : 'desktop') : preference;
+  }
+
+  function updateVisibleCount() {
+    const count = mobileVisibility.filter(Boolean).length;
+    if (visibleCount) visibleCount.textContent = `${count} / ${locationCount} shown`;
+  }
+
+  function updateLocationCheckboxes() {
+    if (!locationList) return;
+    locationList.querySelectorAll('input[data-trace]').forEach(input => {
+      const index = Number(input.dataset.trace);
+      input.checked = !!mobileVisibility[index];
+    });
+    updateVisibleCount();
+  }
+
+  function filterLocations() {
+    if (!locationList || !locationSearch) return;
+    const query = locationSearch.value.trim().toLocaleLowerCase();
+    locationList.querySelectorAll('.location-option').forEach(option => {
+      option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+    });
+  }
+
+  async function applyMode() {
+    const thisVersion = ++renderVersion;
+    const mode = resolvedMode();
+    document.body.dataset.mode = mode;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pref === preference)));
+
+    if (!window.Plotly || !document.getElementById(graphId)?.data) {
+      requestAnimationFrame(applyMode);
+      return;
+    }
+    const graph = document.getElementById(graphId);
+    const traceIndices = desktopVisibility.map((_, index) => index);
+    // plotly.py wraps the graph in a div with a fixed height; keep both in step with the layout.
+    const setHeight = px => { graph.style.height = `${px}px`; if (graph.parentElement) graph.parentElement.style.height = `${px}px`; };
+
+    try {
+      if (mode === 'mobile') {
+        if (!busiestPicked) {
+          busiestPicked = true;
+          mobileVisibility = pickBusiest(graph);
+          updateLocationCheckboxes();
+        }
+        const visibility = mobileVisibility.map(shown => shown ? true : 'legendonly');
+        setHeight(500);
+        await ownUpdate(async () => {
+          if (traceIndices.length) await Plotly.restyle(graph, 'visible', visibility, traceIndices);
+          if (thisVersion !== renderVersion) return;
+          updateVisibleCount();
+          await Plotly.relayout(graph, {
+            'title.text': '',
+            'height': 500,
+            'showlegend': false,
+            'margin.l': 36,
+            'margin.r': 10,
+            'margin.t': 12,
+            'margin.b': 40,
+            'xaxis.title.text': '',
+            'xaxis.tickformat': '',
+            'xaxis.tickformatstops': [
+              { dtickrange: [null, 86400000], value: '%H:%M<br>%m/%d' },
+              { dtickrange: [86400000, null], value: '%m/%d' }
+            ],
+            'xaxis.nticks': 6,
+            'xaxis.rangeslider.visible': true,
+            'yaxis.title.text': 'Parties',
+            ...rangeLayout(graph)
+          });
+        });
+      } else {
+        setHeight(740);
+        await ownUpdate(async () => {
+          if (traceIndices.length) await Plotly.restyle(graph, 'visible', desktopCurrentVisibility, traceIndices);
+          if (thisVersion !== renderVersion) return;
+          await Plotly.relayout(graph, {
+            'title.text': monthTitle,
+            'height': 740,
+            'showlegend': true,
+            'margin.l': 60,
+            'margin.r': 230,
+            'margin.t': 80,
+            'margin.b': 70,
+            'legend.orientation': 'v',
+            'legend.x': 1.02,
+            'legend.y': 1,
+            'xaxis.title.text': 'Time (KST)',
+            'xaxis.tickformat': '%m-%d %H:%M',
+            'xaxis.tickformatstops': [],
+            'xaxis.nticks': 0,
+            'xaxis.rangeslider.visible': true,
+            'yaxis.title.text': 'Parties Ahead in Queue',
+            ...rangeLayout(graph)
+          });
+        });
+      }
+      if (thisVersion === renderVersion) {
+        activeMode = mode;
+        renderRangeInfo(graph);
+        Plotly.Plots.resize(graph);
+        shell.style.visibility = 'visible';
+      }
+    } catch (error) {
+      console.error('Could not apply chart layout:', error);
+      shell.style.visibility = 'visible';
+    }
+  }
+
+  async function selectRange(key) {
+    const graph = document.getElementById(graphId);
+    if (!window.Plotly || !graph?.data) return;
+    rangeKey = key;
+    markRangeButtons();
+    await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
+    renderRangeInfo(graph);
+  }
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    preference = button.dataset.pref;
+    try { localStorage.setItem('queue-layout-preference', preference); } catch (_) {}
+    applyMode();
+  }));
+
+  if (rangeBar) rangeBar.addEventListener('click', event => {
+    const button = event.target.closest('button[data-range]');
+    if (button) selectRange(button.dataset.range);
+  });
+
+  if (chipLegend) chipLegend.addEventListener('click', async event => {
+    const chip = event.target.closest('.chip[data-trace]');
+    const graph = document.getElementById(graphId);
+    if (!chip || !window.Plotly || !graph?.data) return;
+    const index = Number(chip.dataset.trace);
+    mobileVisibility[index] = false;
+    updateLocationCheckboxes();
+    await setTraceVisible(graph, index, false);
+  });
+
+  if (locationList) locationList.addEventListener('change', async event => {
+    const input = event.target.closest('input[data-trace]');
+    if (!input) return;
+    const index = Number(input.dataset.trace);
+    if (!Number.isInteger(index) || index < 0 || index >= mobileVisibility.length) return;
+    mobileVisibility[index] = input.checked;
+    updateVisibleCount();
+    if (resolvedMode() !== 'mobile') return;
+    const graph = document.getElementById(graphId);
+    if (window.Plotly && graph?.data) await setTraceVisible(graph, index, input.checked);
+  });
+
+  document.getElementById('show-all')?.addEventListener('click', async () => {
+    mobileVisibility = mobileVisibility.map(() => true);
+    updateLocationCheckboxes();
+    if (resolvedMode() === 'mobile') await applyMode();
+  });
+
+  document.getElementById('hide-all')?.addEventListener('click', async () => {
+    mobileVisibility = mobileVisibility.map(() => false);
+    updateLocationCheckboxes();
+    if (resolvedMode() === 'mobile') await applyMode();
+  });
+
+  if (locationSearch) locationSearch.addEventListener('input', filterLocations);
+
+  if (media.addEventListener) media.addEventListener('change', () => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
+  else if (media.addListener) media.addListener(() => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const graph = document.getElementById(graphId);
+      if (!window.Plotly || !graph?.data) return;
+      if (preference === 'auto' && resolvedMode() !== activeMode) applyMode();
+      else Plotly.Plots.resize(graph);
+    }, 120);
+  });
+
+  updateLocationCheckboxes();
+  // A zoom, pan or range-slider drag by the user: drop the preset and refit the y-axis.
+  function watchUserZoom(graph) {
+    graph.on('plotly_relayout', async event => {
+      if (ownRelayoutCount > 0) return;
+      const keys = Object.keys(event || {});
+      if (!keys.some(key => key.startsWith('xaxis'))) return;
+      rangeKey = event['xaxis.autorange'] ? 'all' : 'custom';
+      markRangeButtons();
+      await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
+      renderRangeInfo(graph);
+    });
+    // Legend clicks on desktop change which traces are shown; keep them and refit the y-axis.
+    graph.on('plotly_restyle', async () => {
+      if (ownRelayoutCount > 0) return;
+      if (resolvedMode() === 'desktop') {
+        desktopCurrentVisibility = graph.data.map(trace => trace.visible === undefined ? true : trace.visible);
+      }
+      await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
+      renderRangeInfo(graph);
+    });
+  }
+  // Plotly's generated script may still be resolving its first render; wait for it.
+  function waitForGraph() {
+    const graph = document.getElementById(graphId);
+    if (window.Plotly && graph && graph.data && graph.on) { watchUserZoom(graph); applyMode(); }
+    else requestAnimationFrame(waitForGraph);
+  }
+  waitForGraph();
+})();
+</script>
+</body>
+</html>
