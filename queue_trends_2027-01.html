@@ -1,531 +1,842 @@
-<!-- queue 9e1b29347be655fbf1d7c917edfaf6532a3818916bbec8c471bfffcc23c0f4c3 f16fb1e8ff779173250933d3eecd3c3d66a533fb3c2cd5dc53398687270dd93e -->
+<!-- queue 3a1941c2fbf21b18bd66a628088f4dcccf29f70d83e3e5611f1d7687df0e0c06 d51d0572726b83394a9ca9ee3c4944cc16375a3da85d12bb6138f7cc010ad054 -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#f8fafc" />
-<title>Queue Trends - 2027-01</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Waiting Queue Trends · 2027-01</title>
+<script src="https://cdn.plot.ly/plotly-4.4.0.min.js" defer></script>
 <style>
-  :root { color-scheme: light; --ink:#172033; --muted:#64748b; --line:#e2e8f0; --blue:#2563eb; --panel:#fff; --page:#f8fafc; }
+  :root { --ink:#172033; --muted:#64748b; --line:#e2e8f0; --blue:#1d4ed8; --bg:#f8fafc; }
   * { box-sizing:border-box; }
-  html, body { margin:0; min-height:100%; background:var(--page); color:var(--ink); font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 18px; background:#fff; border-bottom:1px solid var(--line); }
-  .brand { min-width:0; }
-  .brand-title { margin:0; font-size:18px; line-height:1.25; font-weight:750; }
-  .brand-subtitle { margin-top:3px; font-size:12px; color:var(--muted); }
-  .mode-switch { display:flex; flex-shrink:0; align-items:center; gap:3px; padding:3px; border:1px solid var(--line); border-radius:10px; background:#f1f5f9; }
-  .mode-switch button { border:0; border-radius:7px; background:transparent; color:#475569; padding:7px 10px; font:600 12px system-ui,sans-serif; cursor:pointer; }
-  .mode-switch button[aria-pressed="true"] { background:#fff; color:#1d4ed8; box-shadow:0 1px 3px #0f172a20; }
-  .month-nav { display:flex; align-items:center; gap:6px; overflow-x:auto; white-space:nowrap; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); scrollbar-width:thin; }
-  .month-label { color:var(--muted); font-size:12px; font-weight:700; margin-right:4px; }
-  .month-nav a, .month-nav span { display:inline-block; flex:0 0 auto; padding:7px 11px; border-radius:8px; background:#eef2f7; color:#334155; text-decoration:none; font-size:13px; font-weight:600; }
-  .month-nav .active { background:#1d4ed8; color:#fff; }
-  .mobile-controls { display:none; }
-  .chart-wrap { margin:12px 14px 20px; padding:8px; background:#fff; border:1px solid var(--line); border-radius:12px; box-shadow:0 1px 3px #0f172a0a; }
-  #chart-shell { visibility:hidden; }
-  .footer { padding:0 18px 18px; color:var(--muted); font-size:11px; text-align:right; }
-  body[data-mode="mobile"] { background:#f1f5f9; }
-  body[data-mode="mobile"] .topbar { padding:11px 12px; align-items:flex-start; gap:8px; }
-  body[data-mode="mobile"] .brand-title { font-size:16px; }
-  body[data-mode="mobile"] .brand-subtitle { font-size:11px; }
-  body[data-mode="mobile"] .mode-switch { gap:1px; }
-  body[data-mode="mobile"] .mode-switch button { padding:7px 7px; font-size:11px; }
-  body[data-mode="mobile"] .month-nav { padding:9px 12px; }
-  body[data-mode="mobile"] .mobile-controls { display:block; margin:10px 10px 0; padding:11px 12px; border:1px solid var(--line); border-radius:12px; background:#fff; }
-  .mobile-control-row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .mobile-control-title { color:#1e293b; font-size:13px; font-weight:750; }
-  .mobile-help { margin-top:3px; color:var(--muted); font-size:11px; line-height:1.35; }
-  .visible-count { flex:0 0 auto; color:#1d4ed8; font-size:12px; font-weight:750; white-space:nowrap; }
-  .location-panel { margin-top:9px; border-top:1px solid #eef2f7; padding-top:8px; }
-  .location-panel summary { min-height:34px; display:flex; align-items:center; color:#334155; font-size:12px; font-weight:700; cursor:pointer; }
-  .location-tools { display:flex; gap:7px; margin:7px 0; }
-  .location-tools button { min-height:36px; padding:6px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font:650 12px system-ui,sans-serif; cursor:pointer; }
-  #location-search { width:100%; min-height:40px; margin:2px 0 8px; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#172033; font:13px system-ui,sans-serif; }
-  #location-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; max-height:250px; overflow-y:auto; overscroll-behavior:contain; padding:2px 2px 5px; }
-  .location-option { display:flex; align-items:center; gap:6px; min-width:0; min-height:36px; padding:5px 6px; border-radius:7px; background:#f8fafc; color:#334155; font-size:11px; line-height:1.25; cursor:pointer; }
-  .location-option[hidden] { display:none; }
-  .location-option input { flex:0 0 auto; width:17px; height:17px; margin:0; accent-color:#2563eb; }
-  .location-option span { min-width:0; overflow-wrap:anywhere; }
-  body[data-mode="mobile"] .chart-wrap { margin:9px 8px 12px; padding:2px; border-radius:10px; }
-  body[data-mode="mobile"] .footer { padding:0 10px 14px; font-size:10px; }
-  .notice { margin:12px 14px 0; padding:4px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; color:#451a03; font-size:13px; line-height:1.45; }
-  .notice summary { min-height:36px; display:flex; align-items:center; font-weight:750; cursor:pointer; }
-  .notice summary::before { content:"\26A0"; margin-right:7px; }
-  .notice ul { margin:0 0 8px; padding-left:20px; max-height:220px; overflow-y:auto; }
-  .notice li { margin:4px 0; overflow-wrap:anywhere; }
-  .notice a { color:#1d4ed8; }
-  .notice small { color:#92400e; font-size:12px; white-space:nowrap; }
-  body[data-mode="mobile"] .notice { margin:10px 8px 0; padding:4px 11px; }
-  .range-bar { display:flex; gap:6px; padding:10px 14px 0; }
-  .range-bar button { flex:1 1 0; min-width:0; max-width:130px; min-height:40px; padding:8px 2px; border:1px solid #cbd5e1; border-radius:999px; background:#fff; color:#334155; font:650 13px system-ui,sans-serif; white-space:nowrap; cursor:pointer; }
-  .range-bar button[aria-pressed="true"] { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
-  .range-bar button:focus-visible, .chip:focus-visible { outline:2px solid #1d4ed8; outline-offset:2px; }
-  .range-note { padding:6px 16px 0; color:var(--muted); font-size:12px; }
-  .chip-legend { display:none; }
-  .chip { display:flex; align-items:center; gap:7px; min-height:40px; max-width:100%; padding:6px 11px; border:1px solid var(--line); border-radius:10px; background:#fff; color:#1e293b; font:600 13px system-ui,sans-serif; text-align:left; cursor:pointer; }
-  .chip i { flex:0 0 auto; width:12px; height:12px; border-radius:3px; }
-  .chip b { color:#1d4ed8; font-weight:750; white-space:nowrap; }
-  .chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .chip-help { width:100%; color:var(--muted); font-size:12px; }
-  body[data-mode="mobile"] .chip-legend { display:flex; flex-wrap:wrap; gap:6px; margin:0 8px 10px; }
-  body[data-mode="mobile"] .modebar-container { display:none !important; }
-  body[data-mode="mobile"] .range-bar { padding:10px 8px 0; }
-  @media (max-width:430px) {
-    .topbar { padding-left:9px; padding-right:9px; }
-    body[data-mode="mobile"] .brand-title { font-size:14px; }
-    body[data-mode="mobile"] .brand-subtitle { max-width:155px; }
-    body[data-mode="mobile"] .mode-switch button { padding:7px 5px; font-size:10px; }
-    #location-list { grid-template-columns:1fr; }
+  body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--ink); }
+  #check { margin:14px 18px 0; padding:12px 14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; font-size:13px; line-height:1.6; }
+  #check summary { font-weight:600; font-size:14px; cursor:pointer; }
+  #check b { display:block; margin-top:6px; font-weight:600; }
+  #check .list { max-height:260px; overflow:auto; }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; background:#fff; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:18px; }
+  .sub { font-size:12px; color:var(--muted); margin-top:2px; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 18px; background:#fff; border-bottom:1px solid var(--line); }
+  button, select, a.btn { font:600 13px system-ui,sans-serif; padding:6px 11px; border-radius:8px; border:1px solid var(--line); background:#f1f5f9; color:var(--ink); cursor:pointer; text-decoration:none; }
+  button.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+  [hidden] { display:none !important; }
+  :root { --blue:#2454ce; --muted:#58677e; --up:#ae3427; --down:#08745c; }
+  header { gap:10px; }
+  .brand { display:flex; align-items:center; gap:9px; }
+  .brand svg { color:var(--blue); }
+  .sub { line-height:1.5; }
+  #clock { margin-left:auto; font-size:12px; font-variant-numeric:tabular-nums; font-weight:600; color:#415571; }
+  #clock::before { content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:7px; background:#159272; }
+  #clock.late::before { background:#c06714; }
+  #clock.history::before { background:#94a3b8; }
+  #csv-btn, #month-select { background:white; }
+  #main { display:grid; grid-template-columns:minmax(0,1fr) clamp(440px,35vw,524px); gap:14px; margin:14px 16px; }
+  #chart-wrap, #spots { background:#fff; border:1px solid var(--line); border-radius:14px; min-width:0; box-shadow:0 2px 5px #27456806; }
+  #chart-wrap { padding:8px; }
+  #chart { width:100%; height:max(74vh, 465px); }
+  #spots { display:flex; flex-direction:column; height:calc(max(74vh, 465px) + 18px); }
+  .toolbar { padding:14px 12px 10px; display:grid; gap:10px; }
+  .search { display:flex; align-items:center; gap:8px; background:#f8fafc; border:1px solid #cdd7e5; border-radius:9px; padding:0 10px; color:var(--muted); }
+  .search:focus-within { box-shadow:0 0 0 2px #c7d9ff; border-color:var(--blue); }
+  #search { font:inherit; font-size:14px; color:var(--ink); border:0; outline:0; background:transparent; flex:1; min-width:0; height:37px; }
+  #count { font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tools,.filters { display:flex; gap:5px; align-items:center; flex-wrap:wrap; position:relative; }
+  .toolbar button,.toolbar select { font-size:12px; padding:6px 9px; min-height:32px; }
+  .filters button { background:white; border-radius:18px; color:#465875; }
+  .filters [aria-pressed=true] { color:#184abc; border-color:#b2c9fa; background:#edf3ff; }
+  .filters [data-filter=favorites][aria-pressed=true] { background:#fff7dc; color:#875111; border-color:#f6d788; }
+  .filters #reset { border:0; padding:4px; color:var(--blue); margin-left:auto; }
+  .toolbar select { background:#fff; }
+  #sort-btn { margin-left:auto; display:inline-flex; gap:4px; align-items:center; }
+  #sort-menu { position:absolute; z-index:5; top:calc(100% + 4px); right:0; width:215px; padding:4px; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 6px 20px rgba(23,32,51,.15); }
+  #sort-menu button { display:grid; grid-template-columns:16px 1fr; gap:6px; width:100%; padding:10px 8px; text-align:left; background:none; border:0; }
+  #sort-menu button:hover { background:#f1f5f9; }
+  #spot-list { overflow-y:auto; flex:1; min-height:0; border-radius:0 0 14px 14px; }
+  .item { display:flex; align-items:stretch; border-top:1px solid #edf1f6; }
+  .item:hover { background:#f6f9ff; }
+  .star { background:transparent; color:#768397; font-size:20px; border:0; padding:0; width:34px; flex:none; }
+  .star[aria-pressed=true] { color:#be7400; }
+  .spot-link { display:grid; place-items:center; flex:0 0 44px; min-height:44px; color:var(--blue); text-decoration:none; font:600 20px system-ui; touch-action:manipulation; }
+  .spot-link:hover, .spot-link:focus-visible { background:#e9f1ff; }
+  .spot-link:focus-visible { outline:2px solid var(--blue); outline-offset:-3px; }
+  .star:hover { background:#fff5d7; }
+  .row { display:grid; grid-template-columns:9px minmax(0,1fr) 46px 39px 39px 51px; gap:5px; align-items:center; flex:1; min-width:0; padding:9px 10px 9px 0; border:0; border-radius:0; background:none; font:400 13px system-ui,sans-serif; font-variant-numeric:tabular-nums; text-align:left; touch-action:manipulation; }
+  .off .row { color:var(--muted); }
+  .row .name { overflow-wrap:anywhere; word-break:keep-all; line-height:1.35; font-weight:550; }
+  .row b { font-size:15px; font-weight:650; }
+  .row small { display:block; font-size:11px; color:var(--muted); font-weight:400; }
+  .row .meta { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:3px; }
+  .row > :nth-child(n+3) { text-align:right; }
+  .row .word { font-size:11px; color:var(--muted); }
+  .row .stale, .row .stale small { color:#a34c00; font-weight:600; }
+  .row.head { position:sticky; top:0; z-index:1; padding:7px 54px 7px 34px; font-size:11px; font-weight:600; color:#51647e; background:#f3f6fb; }
+  .delta { color:var(--muted); font-size:12px; font-weight:600; }
+  .delta.up { color:var(--up); }
+  .delta.down { color:var(--down); }
+  .spark { width:65px; height:17px; }
+  .swatch { width:8px; height:22px; border-radius:3px; }
+  .empty { padding:22px 14px; text-align:center; color:var(--muted); font-size:13px; }
+  .empty button { margin:10px auto; display:block; }
+  #more { display:none; }
+  @media (max-width: 940px) {
+    #main { grid-template-columns:minmax(0,1fr); gap:10px; }
+    #chart { height:44vh; min-height:260px; }
+    #spots { height:auto; }
+    #spot-list { overflow:visible; }
+    #spots:not(.open) .off:nth-child(n+7) { display:none; }
+    #spots:not(.open) #more { display:block; width:100%; padding:12px; border:0; border-top:1px solid var(--line); background:none; color:var(--blue); }
+    .toolbar button,.toolbar select { min-height:38px; }
+    #search { font-size:16px; }
+    .star { width:40px; }
+    .row.head { padding-left:40px; }
   }
+  @media (max-width: 600px) {
+    header { padding:10px 12px; }
+    h1 { font-size:16px; }
+    .sub { font-size:11px; }
+    #clock { margin:0; }
+    #csv-btn { margin-left:auto; font-size:12px; }
+    .controls { padding:8px 10px; gap:5px; }
+    .controls button,.controls select { font-size:12px; padding:7px; }
+    #main { margin:8px; }
+    #chart-wrap { padding:3px; }
+    .toolbar { padding:10px 8px; gap:8px; }
+    .toolbar button,.toolbar select { padding:5px 6px; }
+    .tools,.filters { gap:4px; }
+    .row { grid-template-columns:6px minmax(0,1fr) 41px 32px 32px 42px; gap:3px; font-size:12px; padding-right:6px; }
+    .row.head { padding-right:50px; }
+    .swatch { width:5px; }
+    .row .meta { gap:4px; }
+    .row small { font-size:10px; }
+    .spark { width:52px; }
+    .row .word { font-size:10px; }
+    .row b { font-size:14px; }
+  }
+  #msg { padding:40px 20px; text-align:center; color:var(--muted); }
+
+  nav {display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:12px;font-size:13px;} nav a {color:var(--blue);}
+  header select { border-radius:8px; padding:6px; border:1px solid var(--line); }
+  .tools { flex-wrap:wrap; }
+  .notice,#closures { margin:10px 16px; color:#854d0e; background:#fffbeb; padding:10px; border-radius:10px; font-size:13px; }
+  .notice summary,#closures summary { cursor:pointer; font-weight:600; }
+  body[data-mode=mobile] #main {grid-template-columns: minmax(0,1fr);gap:10px;}
+  body[data-mode=mobile] #chart {height:44vh;min-height:260px;}
+  body[data-mode=mobile] #spots {height:auto;}
+  body[data-mode=mobile] #spot-list {overflow:visible;}
+  body[data-mode=desktop] {min-width:990px;}
+  body[data-mode=desktop] #main {grid-template-columns:minmax(0,1fr) 450px;}
+  body[data-mode=desktop] #spots {height:72vh;}
+  body[data-mode=desktop] #spot-list {overflow:auto;}
+  body[data-mode=desktop] #chart {height:70vh;}
+  body[data-mode=desktop] #spots:not(.open) .off:nth-child(n+7) {display:flex;}
+  body[data-mode=desktop] #more {display:none!important;}
+  header {gap:8px;}
+  @media(max-width:600px) { .controls {flex-wrap:wrap;} #main {min-width:0;} .tools {gap:4px;} }
 </style>
-<script>
-// Set the initial class before Plotly paints, avoiding a desktop-layout flash on phones.
-(function () {
-  try {
-    const pref = localStorage.getItem('queue-layout-preference') || 'auto';
-    const small = window.matchMedia('(max-width: 820px)').matches;
-    document.documentElement.dataset.initialMode = pref === 'auto' ? (small ? 'mobile' : 'desktop') : pref;
-  } catch (_) {
-    document.documentElement.dataset.initialMode = window.matchMedia('(max-width: 820px)').matches ? 'mobile' : 'desktop';
-  }
-})();
-</script>
 </head>
-<body data-mode="desktop">
-<script>document.body.dataset.mode = document.documentElement.dataset.initialMode || "desktop";</script>
-<header class="topbar">
-  <div class="brand">
-    <h1 class="brand-title">Waiting Queue Trends</h1>
-    <div class="brand-subtitle">2027-01 · Queue history in Korea Standard Time</div>
+<body>
+<header>
+  <div>
+    <h1 class="brand"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor"/><path d="M5 16l5-6 4 3 5-7" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Waiting Queue Trends · 2027-01</h1>
+    <div class="sub" id="status">Loading status…</div>
   </div>
-  <div class="mode-switch" role="group" aria-label="Display layout">
-    <button type="button" data-pref="auto" aria-pressed="true">Auto</button>
-    <button type="button" data-pref="mobile" aria-pressed="false">Mobile</button>
-    <button type="button" data-pref="desktop" aria-pressed="false">Desktop</button>
-  </div>
+  <select id="mode" aria-label="Layout">
+    <option value="auto">Auto</option><option value="mobile">Mobile</option><option value="desktop">Desktop</option>
+  </select>
+  <button id="csv-btn">Download CSV</button>
 </header>
-<nav class="month-nav" aria-label="Choose month">
-  <span class="month-label">MONTH</span>
-  <a href="queue_trends_2026-12.html">2026-12</a><span class="active" aria-current="page">2027-01</span>
-</nav>
-<details class="notice" open><summary>Check these spots: 4 renamed</summary><ul><li>쿠팡 인천50센터_하차 → <b>쿠팡 인천47센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-29 13:50</small></li><li>쿠팡 인천 41 센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/32556" target="_blank" rel="noopener">32556</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천41센터_상차 → <b>쿠팡 인천50센터_상차</b> (<a href="https://store.nowwaiting.co/spots/48105" target="_blank" rel="noopener">48105</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천47센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-28 04:46</small></li></ul></details>
-<section class="mobile-controls" aria-label="Mobile multi-location chart controls">
-  <div class="mobile-control-row">
-    <div>
-      <div class="mobile-control-title">Multi-location chart</div>
-      <div class="mobile-help">Toggle locations to compare several queue trends at once.</div>
-    </div>
-    <div id="visible-count" class="visible-count" aria-live="polite">10 / 83 shown</div>
-  </div>
-  <details class="location-panel">
-    <summary>Show / hide locations</summary>
-    <div class="location-tools">
-      <button type="button" id="show-all">Show all</button>
-      <button type="button" id="hide-all">Hide all</button>
-    </div>
-    <input id="location-search" type="search" placeholder="Search locations..." aria-label="Search locations" />
-    <div id="location-list"><label class="location-option"><input type="checkbox" data-trace="0" /><span>쿠팡 경기광주1센터_하차 (59988) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="1" /><span>쿠팡 경기광주3센터_하차 (59989) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="2" /><span>쿠팡 경기광주5센터_하차 (41704) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="3" /><span>쿠팡 경산1센터 (39984) · 1 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="4" /><span>쿠팡 경산 2 물류센터_상차 (31584) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="5" checked /><span>쿠팡 경산 2 물류센터_하차 (31583) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="6" /><span>쿠팡 고양3 물류센터_상차 (24736) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="7" /><span>쿠팡 고양3 물류센터_하차 (24737) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="8" /><span>쿠팡 곤지암2센터_상차 (59991) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="9" /><span>쿠팡 곤지암2센터_하차 (59990) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="10" checked /><span>쿠팡 김해1센터_하차 (54118) · 2 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="11" /><span>쿠팡 대구1센터 (54980) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="12" /><span>쿠팡 대구2센터 (54979) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="13" /><span>쿠팡 대구3센터_하차 (56562) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="14" /><span>쿠팡 대구6센터 (54981) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="15" /><span>쿠팡 대구7센터_상차 (56563) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="16" /><span>쿠팡 대구7센터_하차 (56564) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="17" /><span>쿠팡 대구8센터_하차 (56565) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="18" checked /><span>쿠팡 동탄1센터_하차 (54982) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="19" /><span>쿠팡 마장1센터_하차 (48108) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="20" /><span>쿠팡 목천1_운영시간 (54983) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="21" /><span>밀크런 경기광주_상차 (39985) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="22" /><span>밀크런 김포_상차 (23352) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="23" /><span>밀크런 김해_상차 (37528) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="24" /><span>밀크런 동대구_상차 (42629) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="25" /><span>밀크런 부천3_상차 (54116) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="26" /><span>밀크런 부천3_하차 (59557) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="27" /><span>밀크런 인천_상차 (42529) · 3 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="28" /><span>밀크런 인천_하차 (42530) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="29" /><span>밀크런 천안_상차 (33200) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="30" /><span>밀크런 천안_하차 (33201) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="31" /><span>쿠팡 부천1센터_하차 (59986) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="32" /><span>쿠팡 서울1센터_상차 (56567) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="33" /><span>쿠팡 서울1센터_하차 (54117) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="34" /><span>쿠팡 시흥2센터_하차 (58492) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="35" /><span>쿠팡 시흥3 물류센터_상차 (24734) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="36" /><span>쿠팡 시흥3 물류센터_하차 (24735) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="37" /><span>쿠팡 안산2센터_하차 (41978) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="38" /><span>쿠팡 안산3센터_하차 (41979) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="39" /><span>쿠팡 안성4센터 (입차 후 등록 가능) (58493) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="40" /><span>쿠팡 안성5센터_하차 (49609) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="41" /><span>쿠팡 안성8센터_하차 (39085) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="42" /><span>쿠팡 양산1센터_상차 (51360) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="43" /><span>쿠팡 양산1센터_하차 (43332) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="44" /><span>쿠팡 여주 물류센터_상차 (21104) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="45" /><span>쿠팡 여주 물류센터_하차 (21105) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="46" checked /><span>쿠팡 용인3센터_상차 (27758) · 0 ahead</span></label><label class="location-option"><input type="checkbox" data-trace="47" /><span>쿠팡 이천1센터_하차 (43333) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="48" /><span>쿠팡 이천2센터_하차 (56561) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="49" /><span>쿠팡 인천4센터_하차 (42149) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="50" /><span>쿠팡 인천13센터_상차 (58497) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="51" /><span>쿠팡 인천13센터_하차 (46771) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="52" /><span>쿠팡 인천14센터_하차 (37495) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="53" /><span>쿠팡 인천17센터_4층 영하18도_상차 (27757) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="54" checked /><span>인천17센터_5층 1도_상차 (43860) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="55" /><span>인천17센터_6층 1도_상차 (43861) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="56" /><span>인천17센터_7층 10도_상차 (43862) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="57" /><span>쿠팡 인천26센터_하차 (45609) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="58" checked /><span>쿠팡 인천28센터_하차 (45610) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="59" /><span>쿠팡 인천30센터_IB (56566) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="60" /><span>쿠팡 인천 32 센터_하차 (32558) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="61" /><span>쿠팡 인천36센터_하차 (45611) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="62" /><span>인천39센터_1,2층 냉동_영하18도_상차 (43927) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="63" checked /><span>쿠팡 인천39센터_3층 1도_상차 (25592) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="64" /><span>쿠팡 인천39센터_3층실온_상차 (44025) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="65" /><span>쿠팡 인천 42 센터_하차 (32557) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="66" /><span>쿠팡 인천43센터_상차 (27759) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="67" /><span>쿠팡 인천43센터_하차 (27760) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="68" /><span>쿠팡 인천45센터_하차 (51359) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="69" /><span>쿠팡 인천47센터_하차 (54984) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="70" /><span>쿠팡 인천50센터_상차 (48105) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="71" /><span>쿠팡 인천50센터_하차 (32556) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="72" /><span>쿠팡 전라광주2센터_하차 (48106) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="73" checked /><span>쿠팡 전라광주5센터_하차 (48107) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="74" /><span>쿠팡 창원1센터_하차 (58494) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="75" /><span>쿠팡 창원3센터_하차 (46772) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="76" checked /><span>쿠팡 창원4센터_하차 (58495) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="77" checked /><span>쿠팡 천안2센터_하차 (43530) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="78" /><span>쿠팡 천안6센터_하차 (43531) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="79" /><span>쿠팡 천안8센터_상차 (59993) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="80" /><span>쿠팡 천안8센터_하차 (59992) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="81" /><span>쿠팡 평택1센터_하차 (58496) · no latest reading</span></label><label class="location-option"><input type="checkbox" data-trace="82" /><span>쿠팡 호법1센터_하차 (59987) · no latest reading</span></label></div>
-  </details>
-</section>
-<div class="range-bar" id="range-bar" role="group" aria-label="Time window">
-  <button type="button" data-range="12h">12h</button>
-  <button type="button" data-range="today">Today</button>
-  <button type="button" data-range="yesterday">Yesterday</button>
-  <button type="button" data-range="week">Week</button>
-  <button type="button" data-range="all" aria-pressed="true">All</button>
+<div class="controls">
+  <select id="month-select" aria-label="Month"></select>
+  <button data-win="12h">12h</button>
+  <button data-win="1d">24h</button>
+  <button data-win="today">Today</button>
+  <button data-win="yesterday">Yesterday</button>
+  <button data-win="7d">7d</button>
+  <button data-win="all" class="active">All</button>
 </div>
-<div class="range-note" id="range-note" aria-live="polite"></div>
-<main id="chart-shell" class="chart-wrap">
-  <script src="https://cdn.plot.ly/plotly-4.4.0.min.js"></script><div id="queue-chart-202701" class="plotly-graph-div" style="width:100%"></div><script>(()=>{const [x,traces,layout]=[["2027-01-01T00:00:00","2027-01-01T00:10:00","2027-01-01T00:20:00","2027-01-01T00:30:00","2027-01-01T00:40:00","2027-01-01T00:50:00","2027-01-01T01:00:00","2027-01-01T01:10:00","2027-01-01T01:20:00","2027-01-01T01:30:00","2027-01-01T01:40:00","2027-01-01T01:50:00","2027-01-01T02:00:00","2027-01-01T02:10:00","2027-01-01T02:20:00","2027-01-01T02:30:00","2027-01-01T02:40:00","2027-01-01T02:50:00","2027-01-01T03:00:00","2027-01-01T03:10:00","2027-01-01T03:20:00","2027-01-01T03:30:00","2027-01-01T03:40:00","2027-01-01T03:50:00","2027-01-01T04:00:00","2027-01-01T04:10:00","2027-01-01T04:20:00","2027-01-01T04:30:00","2027-01-01T04:40:00","2027-01-01T04:50:00","2027-01-01T05:00:00","2027-01-01T05:10:00","2027-01-01T05:20:00","2027-01-01T05:30:00","2027-01-01T05:40:00","2027-01-01T05:50:00","2027-01-01T06:00:00","2027-01-01T06:10:00","2027-01-01T06:20:00","2027-01-01T06:30:00","2027-01-01T06:40:00","2027-01-01T06:50:00","2027-01-01T07:00:00","2027-01-01T07:10:00","2027-01-01T07:20:00","2027-01-01T07:30:00","2027-01-01T07:40:00","2027-01-01T07:50:00","2027-01-01T08:00:00","2027-01-01T08:10:00","2027-01-01T08:20:00","2027-01-01T08:30:00","2027-01-01T08:40:00","2027-01-01T08:50:00","2027-01-01T09:00:00","2027-01-01T09:10:00","2027-01-01T09:20:00","2027-01-01T09:30:00","2027-01-01T09:40:00","2027-01-01T09:50:00","2027-01-01T10:00:00","2027-01-01T10:10:00","2027-01-01T10:20:00","2027-01-01T10:30:00","2027-01-01T10:40:00","2027-01-01T10:50:00","2027-01-01T11:00:00","2027-01-01T11:10:00","2027-01-01T11:20:00","2027-01-01T11:30:00","2027-01-01T11:40:00","2027-01-01T11:50:00","2027-01-01T12:00:00","2027-01-01T12:10:00","2027-01-01T12:20:00","2027-01-01T12:30:00","2027-01-01T12:40:00","2027-01-01T12:50:00","2027-01-01T13:00:00","2027-01-01T13:10:00","2027-01-01T13:20:00","2027-01-01T13:30:00","2027-01-01T13:40:00","2027-01-01T13:50:00","2027-01-01T14:00:00","2027-01-01T14:10:00","2027-01-01T14:20:00","2027-01-01T14:30:00","2027-01-01T14:40:00","2027-01-01T14:50:00","2027-01-01T15:00:00","2027-01-01T15:10:00","2027-01-01T15:20:00","2027-01-01T15:30:00","2027-01-01T15:40:00","2027-01-01T15:50:00","2027-01-01T16:00:00","2027-01-01T16:10:00","2027-01-01T16:20:00","2027-01-01T16:30:00","2027-01-01T16:40:00","2027-01-01T16:50:00","2027-01-01T17:00:00","2027-01-01T17:10:00","2027-01-01T17:20:00","2027-01-01T17:30:00","2027-01-01T17:40:00","2027-01-01T17:50:00","2027-01-01T18:00:00","2027-01-01T18:10:00","2027-01-01T18:20:00","2027-01-01T18:30:00","2027-01-01T18:40:00","2027-01-01T18:50:00","2027-01-01T19:00:00","2027-01-01T19:10:00","2027-01-01T19:20:00","2027-01-01T19:30:00","2027-01-01T19:40:00","2027-01-01T19:50:00","2027-01-01T20:00:00","2027-01-01T20:10:00","2027-01-01T20:20:00","2027-01-01T20:30:00","2027-01-01T20:40:00","2027-01-01T20:50:00","2027-01-01T21:00:00","2027-01-01T21:10:00","2027-01-01T21:20:00","2027-01-01T21:30:00","2027-01-01T21:40:00","2027-01-01T21:50:00","2027-01-01T22:00:00","2027-01-01T22:10:00","2027-01-01T22:20:00","2027-01-01T22:30:00","2027-01-01T22:40:00","2027-01-01T22:50:00","2027-01-01T23:00:00","2027-01-01T23:10:00","2027-01-01T23:20:00","2027-01-01T23:30:00","2027-01-01T23:40:00","2027-01-01T23:50:00","2027-01-02T00:00:00","2027-01-02T00:10:00","2027-01-02T00:20:00","2027-01-02T00:30:00","2027-01-02T00:40:00","2027-01-02T00:50:00","2027-01-02T01:00:00","2027-01-02T01:10:00","2027-01-02T01:20:00","2027-01-02T01:30:00","2027-01-02T01:40:00","2027-01-02T01:50:00","2027-01-02T02:00:00","2027-01-02T02:10:00","2027-01-02T02:20:00","2027-01-02T02:30:00","2027-01-02T02:40:00","2027-01-02T02:50:00","2027-01-02T03:00:00","2027-01-02T03:10:00","2027-01-02T03:20:00","2027-01-02T03:30:00","2027-01-02T03:40:00","2027-01-02T03:50:00","2027-01-02T04:00:00","2027-01-02T04:10:00","2027-01-02T04:20:00","2027-01-02T04:30:00","2027-01-02T04:40:00","2027-01-02T04:50:00","2027-01-02T05:00:00","2027-01-02T05:10:00","2027-01-02T05:20:00","2027-01-02T05:30:00","2027-01-02T05:40:00"],[{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경기광주1센터_하차 (59988)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경기광주3센터_하차 (59989)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,1,1,0,0,0,1,1,1,3,4,5,5,4,7,7,6,7,8,8,7,6,6,8,8,9,9,9,9,8,7,6,6,4,4,4,2,2,2,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경기광주5센터_하차 (41704)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,0,2,2,3,3,1,1,1,0,0,2,4,4,4,4,1,0,3,3,3,1,1,2,2,5,6,7,7,8,11,8,7,6,5,4,4,4,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산1센터 (39984)","visible":"legendonly","y":[1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,1,1,2,4,2,1,2,2,1,0,1,1,2,1,2,1,1,0,1,1,1,1,1,2,3,3,3,5,5,null,1,2,6,6,6,6,6,7,6,6,8,8,7,7,7,5,3,2,2,2,2,3,2,2,1,4,4,5,5,5,6,7,4,3,3,3,3,0,0,0,2,2,1,2,2,2,2,2,3,3,3,3,1,1,1,1,1,1,1,1,1,0,0,0,1,1,0,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,1,0,0,1,3,3,3,2,2,2,1,0,0,0,0,1,0,0,0,0,0,0,0,1,1,1,3,2,2,3,3,3,2,3,4,5,5,4,3,1,0,1],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산 2 물류센터_상차 (31584)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,5,5,5,5,2,3,2,3,2,4,3,6,5,4,3,4,4,5,2,4,4,5,5,6,8,8,8,8,7,6,5,7,8,6,4,4,5,6,5,7,6,5,7,6,7,8,8,5,4,4,3,1,0,1,3,2,2,2,2,2,2,2,2,3,3,2,2,1,1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 경산 2 물류센터_하차 (31583)","visible":true,"y":[0,2,2,2,0,1,3,2,2,3,2,2,2,2,2,2,1,1,1,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,2,3,3,4,5,5,5,5,5,5,1,0,0,0,2,2,1,3,4,3,2,4,5,5,8,9,9,10,11,13,13,17,18,18,19,19,20,21,20,20,24,20,20,18,17,16,16,15,14,14,14,14,15,13,12,12,9,7,6,6,7,5,4,4,4,4,4,5,5,6,6,5,4,2,2,1,1,0,0,0,1,0,0,0,0,0,0,2,4,4,4,4,4,5,3,4,2,1,0,0,0,1,0,1,0,0,2,1,2,2,2,2,2,2,2,3,2,2,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 고양3 물류센터_상차 (24736)","visible":"legendonly","y":[4,3,3,3,4,3,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,1,1,2,1,0,0,1,1,3,3,4,5,5,6,5,7,6,7,8,8,8,7,9,9,8,8,8,8,8,9,9,9,8,8,7,8,8,9,7,7,6,5,5,5,5,4,5,6,5,5,4,3,2,2,1,1,1,1,1,1,2,3,3,3,3,3,3,3,2,2,2,2,2,2,2,1,1,0,0,0,0,0,0,0,0,0,1,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 고양3 물류센터_하차 (24737)","visible":"legendonly","y":[8,8,8,8,8,8,8,8,9,11,10,10,10,9,9,8,7,6,5,4,3,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,1,1,3,3,3,4,4,6,6,6,6,5,4,4,4,4,4,4,4,4,4,3,2,2,2,3,2,2,2,2,3,3,3,3,3,2,2,2,1,1,3,5,5,5,5,4,4,3,4,6,7,7,7,6,6,5,5,5,5,7,7,7,8,8,9,9,9,9,9,9,9,8,7,6,6,5,4,4,4,4,2,2,1,1,1,1,1,0,1,1,1,1,1,2,2,3,3,3,4,4,4,5,5,4,4,3,3,2,1,1,0,1,1,1,1,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 곤지암2센터_상차 (59991)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,4,4,2,2,2,2,2,1,2,2,2,2,0,1,1,2,1,1,2,3,4,4,4,4,4,4,4,3,2,2,3,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 곤지암2센터_하차 (59990)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,6,7,7,7,7,7,7,5,5,3,6,7,7,6,7,5,5,5,6,8,8,8,8,9,9,9,7,7,5,6,5,5,5,5,3,3,3,2,1,2,2,2,2,1,1,0,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 김해1센터_하차 (54118)","visible":true,"y":[null,1,2,3,2,2,2,3,3,3,3,3,0,0,0,2,3,3,3,4,6,6,6,6,6,6,6,6,4,3,3,3,3,4,4,5,7,7,7,8,7,6,6,6,6,7,6,11,11,13,13,13,13,13,15,16,17,18,13,10,11,11,10,11,12,12,9,9,9,2,3,4,5,5,5,5,5,5,5,5,6,6,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,7,8,8,8,8,8,8,8,8,8,8,8,8,8,8,9,10,10,10,11,12,3,3,3,3,3,3,3,3,3,3,2,2,2,0,0,0,0,0,2,1,1,1,1,0,null,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,2,2,2,0,1,1,1,1,2,1,2,2,4,3,3,2,2],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구1센터 (54980)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,1,1,1,0,0,0,0,1,1,0,0,0,0,0,1,2,2,3,3,3,4,4,0,0,0,0,0,1,1,0,0,1,0,1,0,2,0,0,1,2,2,2,2,0,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구2센터 (54979)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,2,2,1,2,3,2,0,0,2,2,0,0,1,2,1,2,2,3,3,3,3,5,5,6,5,5,3,2,2,2,1,2,1,0,0,0,0,0,0,0,0,0,1,1,2,2,1,0,0,0,0,0,2,1,1,1,2,2,2,3,5,5,4,4,3,3,2,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구3센터_하차 (56562)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,2,3,3,1,0,0,1,1,0,0,1,0,0,0,0,0,1,1,1,1,2,1,0,0,0,0,0,0,0,1,1,2,4,3,4,6,8,9,10,10,6,7,8,8,8,8,6,6,6,6,5,3,3,4,4,4,5,5,6,6,6,6,7,8,7,8,8,7,7,8,8,6,6,5,4,4,1,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구6센터 (54981)","visible":"legendonly","y":[8,8,7,7,6,6,6,6,5,5,4,4,4,4,4,4,2,2,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,3,3,1,1,2,2,1,1,2,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,1,1,1,1,1,3,3,4,5,5,4,2,2,2,2,3,3,3,3,3,2,3,3,4,4,3,4,4,4,4,4,6,6,6,6,6,6,6,4,4,5,5,5,5,4,3,3,3,2,2,2,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구7센터_상차 (56563)","visible":"legendonly","y":[1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,4,4,5,5,6,6,5,5,6,5,3,3,3,4,3,2,4,3,2,1,0,1,0,1,0,0,1,1,3,3,3,4,5,5,7,8,9,9,7,7,7,7,7,6,5,5,5,5,4,4,3,2,0,0,1,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,2,2,2,2,3,3,3,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구7센터_하차 (56564)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,3,3,3,3,3,4,4,4,1,1,2,2,0,0,0,0,0,0,1,0,0,1,1,0,0,1,1,1,0,0,1,1,1,1,2,3,4,4,3,2,1,1,0,0,0,1,1,2,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 대구8센터_하차 (56565)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,1,1,2,1,1,1,0,0,2,2,3,3,3,2,2,2,2,2,2,2,3,4,4,4,4,4,3,3,3,3,3,3,3,2,2,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 동탄1센터_하차 (54982)","visible":true,"y":[20,18,17,16,16,17,16,12,9,7,5,4,2,1,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,5,9,10,10,15,15,13,13,11,10,9,9,9,9,8,8,6,7,7,6,7,7,7,null,null,null,null,null,null,9,16,14,14,12,13,11,12,11,10,10,10,9,12,12,13,13,12,11,11,10,10,12,10,9,null,null,null,null,null,null,9,10,9,9,9,7,7,6,6,5,5,4,3,0,0,1,1,0,1,0,2,2,2,2,2,3,4,4,4,4,4,3,2,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 마장1센터_하차 (48108)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,1,2,2,2,3,4,4,4,4,0,0,0,1,1,2,2,2,2,2,2,3,3,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 목천1_운영시간 (54983)","visible":"legendonly","y":[1,1,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,4,5,7,5,3,4,3,5,5,4,3,5,6,8,7,5,4,null,null,null,null,null,null,null,2,6,8,8,8,8,7,7,9,6,8,9,10,8,7,9,10,10,null,8,8,5,5,3,1,1,0,0,0,0,0,1,0,1,null,null,null,1,2,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,null,null,null,null,null,null,null,null,2,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 경기광주_상차 (39985)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,2,2,2,2,3,1,1,2,2,2,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 김포_상차 (23352)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,9,6,7,9,8,8,7,6,8,8,4,4,4,5,3,2,0,1,0,3,1,1,0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 김해_상차 (37528)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,1,1,2,2,3,3,1,2,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 동대구_상차 (42629)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,1,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 부천3_상차 (54116)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 부천3_하차 (59557)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 인천_상차 (42529)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,5,6,6,6,6,9,5,6,7,8,2,3,6,4,4,4,4,4,3,2,2,1,2,2,1,1,5,1,2,1,0,0,0,0,0,0,2,0,0,0,4,2,3,3,2,2,2,0,0,0,0,0,1,1,1,0,0,1,1,1,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,3,3],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 인천_하차 (42530)","visible":"legendonly","y":[0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,1,4,3,3,2,0,0,0,0,1,1,0,0,0,0,0,0,1,1,1,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 천안_상차 (33200)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,null,null,null,null,null,3,3,2,0,1,1,1,0,0,1,0,0,0,2,0,2,0,0,0,1,0,1,0,0,0,1,0,1,1,1,2,3,3,2,1,1,1,1,2,2,3,1,1,3,2,3,3,2,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"밀크런 천안_하차 (33201)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,1,1,1,1,2,0,0,1,0,3,2,1,2,2,0,1,0,1,3,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 부천1센터_하차 (59986)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 서울1센터_상차 (56567)","visible":"legendonly","y":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,1,1,2,2,2,2,2,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 서울1센터_하차 (54117)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,2,2,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,1,1,1,1,1,0,0,0,0,0,1,1,1,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 시흥2센터_하차 (58492)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,1,2,3,2,2,3,3,3,3,5,5,7,8,8,9,10,12,12,11,10,8,9,9,10,10,10,10,10,11,12,12,7,6,6,6,3,5,4,4,4,4,3,4,4,2,3,2,2,2,2,3,3,3,3,3,2,2,2,4,4,4,4,4,4,4,4,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 시흥3 물류센터_상차 (24734)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,5,5,5,5,5,5,5,4,4,5,5,4,4,3,3,2,3,4,5,6,7,7,6,6,5,4,3,1,1,1,1,2,2,2,2,2,2,2,1,0,0,0,0,0,0,0,1,1,1,2,1,1,1,1,1,1,2,3,3,3,3,3,3,2,2,2,2,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 시흥3 물류센터_하차 (24735)","visible":"legendonly","y":[6,7,7,7,6,6,6,6,6,6,5,5,4,3,3,2,2,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,5,5,5,5,5,6,7,7,6,6,6,7,7,7,6,6,6,6,5,5,7,6,7,6,6,6,5,4,4,5,5,5,8,8,8,8,7,7,8,6,6,6,6,5,5,8,8,7,6,7,8,7,7,6,7,7,8,8,8,8,10,10,10,10,10,9,8,8,8,8,8,8,8,8,6,6,6,6,7,7,7,6,6,6,5,4,3,3,4,6,6,6,6,7,7,8,7,7,6,6,4,4,3,3,2,1,1,1,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안산2센터_하차 (41978)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,3,3,3,4,4,2,1,2,1,2,1,1,1,1,1,2,3,3,3,3,2,2,2,2,3,3,3,4,4,4,5,4,5,3,4,4,3,3,2,1,2,2,3,4,4,3,4,3,2,2,1,1,1,1,1,0,1,2,2,2,2,3,1,1,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안산3센터_하차 (41979)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,2,2,3,3,3,3,1,1,2,2,2,2,2,0,0,1,1,2,2,4,6,6,6,6,6,6,7,7,7,7,7,7,5,6,6,5,5,5,5,3,3,3,2,1,0,0,0,0,0,1,2,3,3,2,2,2,2,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안성4센터 (입차 후 등록 가능) (58493)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안성5센터_하차 (49609)","visible":"legendonly","y":[5,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 안성8센터_하차 (39085)","visible":"legendonly","y":[0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,4,5,5,5,5,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 양산1센터_상차 (51360)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,1,2,2,1,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2,2,2,3,3,3,3,3,3,3,2,2,2,2,1,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 양산1센터_하차 (43332)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,4,2,3,3,2,2,1,0,0,0,0,0,1,0,0,0,0,0,0,1,1,2,3,3,3,2,2,1,1,0,0,0,0,0,0,1,1,2,2,2,2,1,1,2,2,2,1,1,0,2,3,3,3,3,4,4,4,4,4,4,4,5,5,5,3,3,3,3,3,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 여주 물류센터_상차 (21104)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,1,1,2,4,3,4,4,2,0,1,1,1,1,1,0,0,1,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 여주 물류센터_하차 (21105)","visible":"legendonly","y":[1,1,1,0,0,1,1,1,0,1,1,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,3,3,4,4,4,4,5,2,2,2,2,1,1,1,3,1,1,1,1,2,1,1,0,0,0,1,1,1,2,2,3,2,1,1,1,0,0,2,0,0,0,0,1,0,1,2,1,0,0,0,1,1,1,2,1,1,1,1,2,2,2,2,3,4,4,4,4,4,4,4,5,6,6,5,5,3,2,2,2,2,1,1,0,0,1,2,1,0,0,0,0,0,0,0,1,0,0,1,0,0,2,1,1,0,0,1,2,2,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 용인3센터_상차 (27758)","visible":true,"y":[22,22,24,26,23,22,24,22,26,21,26,18,21,22,26,30,34,22,19,19,21,7,5,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,null,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,2,2,2,2,1,1,2,2,5,7,7,5,7,7,8,9,11,11,11,5,5,5,5,6,7,8,9,12,15,11,14,17,13,13,16,19,8,5,6,7,10,10,8,11,16,11,13,13,14,14,16,20,9,8,8,10,10,6,5,3,3,3,4,6,8,10,13,15,16,21,23,27,28,28,29,24,26,24,22,25,24,24,29,25,31,30,26,28,27,21,22,18,15,12,15,22,22,23,19,20,20,23,24,29,24,24,15,13,16,16,15,16,2,2,1,0,0,0,0,0,0,0,0,0],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 이천1센터_하차 (43333)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,4,5,5,6,5,5,6,5,4,2,2,2,2,3,2,2,3,3,4,5,5,5,5,5,5,1,1,0,0,1,2,0,0,0,0,2,2,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 이천2센터_하차 (56561)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,6,8,8,10,9,10,9,10,9,9,10,9,8,9,8,9,8,5,6,6,6,6,7,7,7,7,7,7,7,7,8,8,7,7,7,6,6,5,5,6,4,5,5,5,6,6,6,5,6,6,5,4,4,4,3,4,3,3,2,3,3,3,3,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천4센터_하차 (42149)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,1,1,1,0,0,0,0,0,0,1,0,1,2,1,0,0,0,1,0,2,2,1,null,null,null,null,null,null,null,null,2,3,2,3,2,2,2,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,1,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천13센터_상차 (58497)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,2,3,6,6,3,3,0,1,1,1,2,1,1,0,0,0,0,0,0,0,1,1,2,3,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천13센터_하차 (46771)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,2,3,1,3,3,2,3,2,1,2,4,1,2,2,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천14센터_하차 (37495)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,2,2,0,0,1,null,null,null,null,null,null,null,null,0,0,0,0,0,2,3,2,2,2,2,3,3,3,3,3,3,0,0,0,0,0,1,1,1,1,0,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천17센터_4층 영하18도_상차 (27757)","visible":"legendonly","y":[1,1,1,1,1,2,0,1,2,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,1,0,0,2,2,3,3,2,2,2,2,2,2,1,2,3,2,2,2,3,3,3,3,3,3,3,2,2,1,2,2,1,1,0,2,4,3,3,3,2,2,3,3,4,5,7,6,6,9,10,9,8,10,7,10,9,9,6,6,7,7,4,3,4,4,3,3,5,8,8,9,5,5,2,3,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_5층 1도_상차 (43860)","visible":true,"y":[16,16,17,17,18,19,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,2,2,2,2,2,2,2,2,3,3,3,5,5,5,3,2,2,3,3,4,1,1,2,2,1,1,2,2,3,3,2,3,2,2,3,3,0,1,1,1,2,2,3,1,1,3,2,3,5,5,2,3,3,4,3,2,2,3,3,0,0,3,5,5,7,8,8,10,8,10,11,9,8,11,11,13,11,8,8,7,3,5,5,7,9,9,9,9,12,14,14,17,17,19,20,21,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_6층 1도_상차 (43861)","visible":"legendonly","y":[8,7,6,4,2,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,1,1,1,2,3,3,3,3,3,3,3,3,4,4,7,8,8,8,8,8,8,8,8,8,8,8,9,9,9,10,12,12,12,12,10,8,9,6,4,1,2,3,4,4,5,5,6,6,5,8,8,8,5,4,6,2,3,5,6,1,2,3,4,4,4,5,5,6,6,6,8,6,5,5,5,2,2,2,2,4,6,8,12,10,9,7,4,3,2,1,1,1,1,1,1,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천17센터_7층 10도_상차 (43862)","visible":"legendonly","y":[2,1,1,1,1,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,2,2,3,4,5,5,5,6,6,6,6,7,7,7,7,7,8,9,9,6,4,4,5,5,5,5,5,6,6,7,8,8,11,12,10,8,7,6,4,4,2,2,2,3,4,8,8,8,8,7,8,8,6,6,5,5,5,5,4,4,3,3,1,2,4,6,7,8,9,9,9,9,8,7,6,8,8,9,10,8,8,9,8,11,9,10,10,10,5,7,4,5,5,0,0,0,0,1,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천26센터_하차 (45609)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,2,3,3,3,3,4,4,1,1,2,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천28센터_하차 (45610)","visible":true,"y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,4,15,14,17,18,19,21,22,24,23,22,20,20,21,23,24,24,25,25,24,23,23,20,18,19,20,20,20,22,24,26,27,27,27,28,26,23,24,23,22,18,18,18,13,12,9,10,12,11,10,11,12,11,12,10,10,11,11,11,12,12,12,11,10,10,8,7,5,5,5,6,5,5,4,4,2,3,1,1,1,0,0,0,0,1,1,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천30센터_IB (56566)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,3,2,2,0,0,1,0,0,0,0,0,0,0,1,2,1,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천 32 센터_하차 (32558)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천36센터_하차 (45611)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"인천39센터_1,2층 냉동_영하18도_상차 (43927)","visible":"legendonly","y":[2,1,2,3,3,3,5,5,1,2,2,3,3,3,3,3,3,3,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,2,2,2,2,2,3,3,3,3,3,2,4,4,3,3,2,1,1,1,0,0,0,0,0,0,0,1,1,1,1,2,4,4,4,4,4,6,5,5,4,4,4,4,4,4,1,1,1,1,2,2,2,2,2,2,2,3,4,4,5,3,3,3,3,3,3,4,2,2,4,3,4,4,5,6,6,6,1,2,3,3,4,4,5,5,5,4,4,4,3,3,4,4,2,3,3,4,5,2,2,3,3,4,2,1,1,1,1,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천39센터_3층 1도_상차 (25592)","visible":true,"y":[21,23,24,13,15,16,16,16,16,17,18,18,17,12,11,11,11,12,12,12,12,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,1,1,1,1,1,2,2,2,3,4,5,4,4,5,4,5,7,7,6,9,9,9,9,10,11,11,11,14,15,15,17,17,18,18,19,16,18,20,18,18,12,15,15,16,9,9,11,14,16,19,19,11,13,14,7,8,10,13,8,9,11,9,6,8,8,9,9,11,12,14,15,16,16,16,18,8,9,10,10,10,14,8,12,13,13,13,13,12,3,7,12,6,9,10,11,12,1,1,0,0,0,3,4,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천39센터_3층실온_상차 (44025)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천 42 센터_하차 (32557)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천43센터_상차 (27759)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천43센터_하차 (27760)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천45센터_하차 (51359)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,1,1,1,1,3,3,3,4,4,2,2,2,2,0,1,3,3,2,3,2,3,4,4,3,3,3,3,4,4,4,4,5,5,6,6,2,2,2,2,2,3,3,5,5,4,4,4,4,6,6,5,4,4,3,3,3,3,3,5,5,4,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천47센터_하차 (54984)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천50센터_상차 (48105)","visible":"legendonly","y":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 인천50센터_하차 (32556)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 전라광주2센터_하차 (48106)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,1,1,1,1,1,0,0,1,1,1,1,1,1,0,0,0,0,1,1,0,1,3,4,4,4,5,3,3,2,1,2,null,null,null,null,null,null,null,null,null,null,null,null,null,2,5,7,7,3,3,3,1,3,1,1,2,3,3,3,0,0,null,null,null,null,null,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 전라광주5센터_하차 (48107)","visible":true,"y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,11,15,13,12,11,10,9,9,9,8,7,7,5,5,null,null,null,null,null,null,null,null,null,null,8,8,8,7,6,4,2,2,1,0,0,0,0,1,1,0,1,1,0,0,0,0,0,1,0,1,0,0,null,null,null,null,null,null,null,null,0,1,1,1,1,0,0,0,1,0,0,0,0,0,null,null,null,null,null,null,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 창원1센터_하차 (58494)","visible":"legendonly","y":[9,9,7,7,4,4,2,2,1,3,1,1,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,1,2,2,2,2,2,1,0,0,0,1,1,1,1,1,2,3,4,4,4,4,4,4,4,4,4,4,5,5,5,5,1,1,2,2,1,1,3,3,3,3,3,3,2,2,2,3,3,3,3,4,4,2,2,2,2,3,1,1,1,1,2,3,4,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 창원3센터_하차 (46772)","visible":"legendonly","y":[1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,1,1,2,1,0,0,0,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 창원4센터_하차 (58495)","visible":true,"y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,2,2,2,2,2,3,3,3,5,6,6,7,8,8,9,9,11,11,11,11,11,11,11,11,13,13,13,13,13,13,13,13,14,14,14,14,15,14,14,15,14,14,14,14,12,13,14,12,12,11,11,11,11,11,11,11,11,11,11,10,9,9,9,9,10,9,9,8,8,7,7,7,8,7,7,7,7,7,7,8,8,8,7,7,6,6,6,5,4,4,4,3,3,3,2,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 천안2센터_하차 (43530)","visible":true,"y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,4,5,9,10,10,11,11,11,11,10,9,9,9,8,8,5,6,7,9,11,12,12,12,11,9,9,9,9,9,null,null,null,null,null,null,8,13,14,15,15,16,15,14,13,13,12,11,10,10,9,9,9,null,null,null,null,null,null,null,null,null,null,null,null,null,null,5,6,5,5,5,5,0,0,0,1,1,1,2,2,2,2,2,2,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 천안6센터_하차 (43531)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 천안8센터_상차 (59993)","visible":"legendonly","y":[3,1,1,1,1,1,1,1,1,0,1,1,0,0,0,0,0,0,0,1,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,1,1,1,1,1,1,2,3,3,3,3,4,4,5,5,2,3,3,1,3,2,0,1,0,0,0,2,4,1,1,0,0,0,0,0,1,1,4,4,2,3,3,5,6,1,1,1,2,2,2,3,2,3,3,3,1,2,2,2,2,3,1,1,0,0,0,0,0,0,0,0,0,1,2,2,2,2,2,2,2,3,0,0,0,3,2,2,2,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,2,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 천안8센터_하차 (59992)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,1,1,1,1,1,1,2,2,2,2,3,2,4,2,0,1,1,1,0,1,0,4,4,4,5,0,1,2,3,4,4,4,6,7,9,10,8,7,6,0,0,1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 평택1센터_하차 (58496)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"},{"connectgaps":false,"hovertemplate":"%{x|%Y-%m-%d %H:%M:%S}\u003cbr>%{y} parties ahead\u003cextra>%{fullData.name}\u003c/extra>","line":{"width":2},"mode":"lines","name":"쿠팡 호법1센터_하차 (59987)","visible":"legendonly","y":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"type":"scatter"}],{"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"quiver":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"quiver"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternarygl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternarygl"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","map":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"margin":{"l":60,"r":230,"t":80,"b":70},"legend":{"title":{"text":"Locations (Click to toggle, Double-click to isolate)"},"itemclick":"toggle","itemdoubleclick":"toggleothers","orientation":"v","x":1.02,"y":1},"xaxis":{"rangeslider":{"visible":true},"title":{"text":"Time (KST)"},"tickformat":"%m-%d %H:%M"},"yaxis":{"title":{"text":"Parties Ahead in Queue"},"rangemode":"tozero"},"title":{"text":"Waiting Queue Trends — 2027-01 (10-Minute Intervals)"},"hovermode":"closest","autosize":true,"height":740}];for(const trace of traces) trace.x=x;Plotly.newPlot("queue-chart-202701",traces,layout,{responsive:true,displaylogo:false,scrollZoom:true});})();</script>
-</main>
-<div class="chip-legend" id="chip-legend" aria-label="Shown locations"></div>
-<div class="footer">Negative values (closed / no data / errors) are displayed as gaps.</div>
+<details class="notice" open><summary>Check these spots: 4 renamed</summary><ul><li>쿠팡 인천50센터_하차 → <b>쿠팡 인천47센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-29 13:50</small></li><li>쿠팡 인천 41 센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/32556" target="_blank" rel="noopener">32556</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천41센터_상차 → <b>쿠팡 인천50센터_상차</b> (<a href="https://store.nowwaiting.co/spots/48105" target="_blank" rel="noopener">48105</a>) <small>renamed 12-29 13:10</small></li><li>쿠팡 인천47센터_하차 → <b>쿠팡 인천50센터_하차</b> (<a href="https://store.nowwaiting.co/spots/54984" target="_blank" rel="noopener">54984</a>) <small>renamed 12-28 04:46</small></li></ul></details>
+<details id="closures" hidden><summary>Closed for seven days</summary><div></div></details>
+<div id="main">
+  <div id="chart-wrap"><a id="queue-chart-202701"></a>
+    <div id="msg">Loading chart…</div>
+    <div id="chart"></div>
+  </div>
+  <div id="spots" hidden>
+    <div class="toolbar">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12.5 12.5 5 5"/></svg>
+        <input id="search" type="search" placeholder="Search center or spot ID" aria-label="Search center or spot ID" autocomplete="off">
+        <span id="count" aria-live="polite"></span>
+      </label>
+      <div class="filters" role="group" aria-label="Filter spots">
+        <button data-filter="favorites" aria-pressed="false">★ Favorites</button>
+        <button data-filter="쿠팡" aria-pressed="false">쿠팡</button>
+        <button data-filter="밀크런" aria-pressed="false">밀크런</button>
+        <button data-filter="상차" aria-pressed="false">상차</button>
+        <button data-filter="하차" aria-pressed="false">하차</button>
+        <button id="reset" hidden>Clear</button>
+      </div>
+      <div class="tools">
+      <button data-pick="threshold" title="Show centers with a peak of at least 15">Peak ≥15</button><button data-pick="top">Top 15</button>
+      <select id="rank" aria-label="Rank Top 15 by"></select>
+      <button data-pick="all">All</button>
+      <button data-pick="none">None</button>
+      <button id="sort-btn" aria-haspopup="true" aria-expanded="false" aria-label="Sort"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12V2M1.5 4.5 4 2l2.5 2.5M10 2v10M7.5 9.5 10 12l2.5-2.5"/></svg><span></span></button>
+      <div id="sort-menu" hidden></div>
+      </div>
+    </div>
+    <div id="spot-list"></div>
+    <button id="more"></button>
+  </div>
+</div>
+<nav aria-label="Monthly archive"><a href="queue_trends_2026-12.html">2026-12</a><span class="active" aria-current="page">2027-01</span></nav>
+<script type="application/octet-stream" id="snapshot">H4sIAAAAAAAAA+29S48tSXIm9lcKtdJAcYFwj6f3cnbaz44gCC440oISAbIHWggCqskS0CMS6GlIRTXJ6iEHnMbMCL247GkOmkAT+j91s/6D8oT75/aZh7udk884mfcgvLLyZpyHh7m5mX3m9vjfvvzjP/pf/+TLH/zO73zpnevHL7sv7/6/v/v+L/7DF3f/zy/v/v63X3z65W8//eJnd1//9vuvP/7e3Z/96O7jf/6y+50Pvjs7+u1y6cK/+vwv1/n7K949/X+ga7y/pu03vFMuly+fXoF/ebonfyuv8vOs65LnfM0x3V/zPW2G7Vnrc/Z0j1/D61C7yvtMx6F6nVapPY8rpmdPjzRuRB03orrMlpp4zFo+sZ08fJ3N4qvkt5Jw5eULUtYXixfpcDLmgSeKlDz9p7fgmFk2bnRHz6JfqbftoGhZp9xUueZE0SF94ptiTV/sr0guZkFm1NN1Ivi8XUu3duH+v3WTnp7YBYRok8M3CQxpfNleP33DFZCxJ3JFLhnyjsQDjZnHhDRe8dSY7g+Vx9eqrSeV1Lrk05jv3wRffvDqKcfMnn3xJI4Y9XLFsKfqJZeW0te0y3/3d7toUU22RfX9Nz+73KJiUTgm5hw6p0gu4lMTVOTHSVZAgkRF6NOSnj5vqionLWxPciZec1Kbein2CyOyB2q2fPXrLJJs7Liha+zmM736TJd4uUw10O70iXjXuFFm6Lxajb1ZIIpSrNfzbCxrjM/HLEqb9gX2vWjxkWSXqKAhPxoIUWpmSM+ovIaOlcuU5XOUKPLOZVNlzu2Gx7j/xmH7xd3rvdN14sm4DnXl79JXQBy3TYSX4L8hcYlcY15Pn9e2NDd534Njh/QsQ4dPndJnL5n4Yt7q75zzDsYcxm7ovFrYPd18x9YAKOh3husL8SBvRNjeWo/69De/EWdPwlJQDpmo4Lk5a+p4p2ZZgniyhYEn4mcOO+IJ38vCvoqGiqvGXCCTHgrCgFQ1iciYHYTDv3wmgsAA0RUl18ULAgGSK/5fa6yh2+s2mUGNQ19mv7JNPBUUY9+DzEeYrrTANUP43TtKhi2t8WlHPdYE+13Iela/svSCPJw00cAZhsnfGzifPn71/Y9++elvP37x3T999f1PfllxFNna7Tmvl+CD27iNA4frk2WzJDuU97je9WIrAGxGGS3SFrJpyigiXnP+TdAFdLtP9obo+utzQj1ohE2UrskMmtLj1cRn7RKDCUTfv17EONTw6fVTB5fOmH4Xgr4mEHppdr0fS/JDLYVTUDSg6CLWmLBX5o6tS3Gs+I41nkvk1JbtaWnjLE7Dy+/RbmNfxtul8rCNAhBtUOj+QSNrjxkzlKcfpQwRU9gXf8eqjBttowVSegQgNcSJ3qt1lm88nGwPGmF75uhRjVy15ueG4d9XPCCvae+8NZrCdhyXgY8b//zb73/+i+EJ5415TGnJ4o6PG2FNzoEl/Tuy8ZCZW4x17azRZr21CHUn0n4DiLn/ppZSpEOJdLQkqSORmtT5vHj+0gG/zJIYNkqe6NsSGXT6V2Rv/BXeHkhkSK05+cOm5DJxnZwm1VmX/cflub19HU681piIEHBdr4ko0c8zb69Zk5ktd8pTYkiFgeTGOcmggXjr1OKpW+PlqAfKzYmK60a9jfcSH67pmpN9BTcTnBZBG2PJQGEqi9TUNCllMbtfnpuKL82FayLYnDb4qsknf16JgPCBaU+QZky2jHkXj514sPg+KzP5/+G79OmjjAaQo5Yx79gxSwHZ56Xjre7ULt10bDaLeiwNaIsrD6VWtsKmM1bYg84o82B6tHdreRSoV0A7X2VV9f/nvNKAf2LjQfnxu7Cx2M2q40v4eIbjAF7H6fyhZn7Wrr0GF++Ojt0YMxEEv4lU0MJVDkDqs+Bzgb1Z7PL7+S+l1+hFJY5ey3J36oMEvZ9Lh3956c8qZQEbw+AwGGMCnUveEs6FaQfcErJigLwS/n1J0SAnuHhiZpiR2COenA15d8EBw/q+h4uih8mg/uR37osRY6KxdG7dfvKYcZdfn0+EB/KHxJ/8l2IMNPzu7Wxmyxn4y62APoXUZ5c4IOZAg77gaUdSLfLf6doeAz/yALRgUJHpIqhjJpYQySKbar+7XZ6+tjb0FnxZNTgRE5ck0z7FkWys/aHvQoplpZ8zKZolm8G4xMiY8ifjdUT/NfMWXsxHp3xQP9PHCWe8HPk+aJNKPy1PSws5UchTglWgxqreITQErRaiohIhfZaGctUoJIEJfFeWQizB0nXxQMJk62kW6+m7//p3d3/500f4sHjPioqeiHV93mw4Hi8DQ0RrsfLlQ5vSkyWgvq3oS53ZMkVkJpaD4CUsJ36Glp2pzZT2UzzEw/e4z9h/Huh23tzrn0nrsIkoUbG16BTRN3t+A58JoHRdKdrLv7aeSQIq4nEF+Mmiv70K5fUcfKbRI4If+dhKYpAG2qNaHrH8FpccY52pkPBePW/NavUkKfZU2QeRceDhS1ONL+FxfYgH77s4MPfhQ6CKqIi9n27MqyCfqx3XTv2VMapv0ExL1qHKjRq1Pg/VeIYDYQY+sh+Inr6xzmwpiLGmZ17qAKER4wDYlDY0deq7R5qFDuR6SV7DDsHv4sGds6ECoyQoy0Ks4SX7g5dOrLKR/AllqO8++r/0J9U1U/kpl1wPplq2V5Yz9sol3h7hTzENQZf9jqtJfLnDyAX7VssMkWx4JftyGJezRmsF9rbXSvxAvjqTp3NoUiMSn6PTvsqTtPIvLbdk7d1778w+rcr6NpAeSoedIns0UC4Gz/LJBHPZKgZK0tE3e7vW04SnQnbCX8gAdk9Cn3kAOl9gsI5q32uO2ifppAnGJOzTEVnwDFwmG2Im4sm5Qvno7P6a1AZjQcZOq1FxEz5Lg5GFHrt0pbG6AWfq+HgN+MoTT1kAPMUTycYHLSzTJrU+YuPVDrply2mNLFtPH9Tw5ixjzAGol/x3WZbyk/cui1KrpWAIvWOfwZXYq3mM3USLvijuZq0cl5o9npu/KYU6wtWyVNgWHsdSwmsN6Ul8lfoWnxLvykaZdiy3zc5pb5l4Ap+FeAJ8+Oihloc1EBOVZp6YGKKU4a1jFwnu4RAczBG6UPX2SX6KBiBCYg1ctIOFTyYerkqjzTJNwdMJ1c9/c/erb4eQrJXh7jf/+IX79JOvHxkr1OIcfQrEfnuxJCGiksO0+Ll5sgM82v3mUI4u7CnF7YXs2x+SqDx9p+yNSZxgbvuQvD/uf1tlQ4d4J/2S3ODZkT7DNz5vY/Np1/icryfzdM3YKy8tFvU15immPVee4Z1+wpUNKon1Jo5WSB3B4EmVgD7JMZ5WLP516Xx//wkB5wBTh6xJGL2+kyDS9vVEMtZIysQryVluenanJiYahPvyQM7YLKJuTMTY/gD6SOITHy6Q+O4TvdYkSAK+csQRzkZbF/AXIng64PGnv98T3w94I4+5yUvPTmlHu3BSlAz5+aJciKH0peN6oNOpeXu0OR1ZnZ7uftwvmE8P7jPvzfSwPemdbfuP2XQUJ5SQfYzRzTjDyUdgw0bv/A09Pn6TRmkK8e0rRMQ266gfSiPjOZ0ciuKlOIC6ky0HmcupjYiiycbDAD7pIzlQD+H07xkngbM6BkzSdE4pAXPePoEOBkfQZsXIh4TxVhTu4UTR01gSE5/GuA1/+nkiucOt+MqNFba5xsecO1R8eGFJ0hLNkJUn/o+Wp46fXYQw8/bE8Qmwx0MUrtgjWSWuJGemtD6nL5JYx4D1yepqkwmn3QHJIMpsAS3n04gzkdUI262N9knkzTQWrOGiD4PpEPqFqF4qP0nAmbLdPGdTjA9i5Xx7oQcIiScTjTKZtgcGRUESR/J4yWJqhflAgaXFMoDztagfkxbVJ+enBXW+m2X6bKOfnvfx6jKag8syLaU56JZkDo4nc/DuZz/6/pufubVuFZ5T2rWrbcSUxu3erIn3WV/LHci3vVEkKBQwGRVLEIfKsUpD4p7SF/GcTPxYKl1KYX3GJBhaR4AJGmYf7KDer32vQvHogkAa+5rNGVCesfuLCNznYzytKDkmA7hNW9WlH0c+R39u6fuZkjhwEgkDgxsoPcevxuV4UY31PNeeQ1nvCWHr4ETHIMurddIkdiRC+MUzju9iC4cTK6+QcMxxsqX4gIk3qLh+uMgaHhBbjHmO+VQiaWB0I+DKZ7MkflecgczySglXs65qF5+y1StPjCT35cxCHDV8EoOf+FY5aRZZ92JmznkyXHrh/aef2IqaE0uxr4+fwK2xfIjcgY8h+roC3MqbHZ49DgBbQnH4K6fEfs9Du2zXrGTX/PV/uTdthjKGSHH7ef4rMdWcoWNQ6gAEgaXvhoRZTpZ0hjD39sUqcPRkTkYT/P7WBPjTb/9cu+He2Bs2YDAIWkAkHQxJn9wBEQynLxpOn5ag04S/33/g/RzH08feT+P04e70Rz/CGJ4TnE2v39BWQtrb76e3TKdPOL0rJIP59HOzls/R8iJi7/UzNrLW2VAOSKkRRwkOnsO2VL5DjJyCKERSCYSDS1wckoOAKKFDONHtRMN1Gxt2Ov1x3IgzbCPSNi6B21ZwAfLNsCouwbh92v3Xbmt9WqBp+7vfviKU40nElSNIOR+J/16znw7WoYY9iUNnTG3EX9bTcyTyTEDnG50c2Pk0JiLAAhDl0pf6DhGM2emTeG975NP3zRt9tp/jtI0lMeGJevd0u1/te+E0bG/x4hlI4C4IzD4xavQezLSm/vTH/dnto5i5ZOHIwGTnibNpFdgn51b5BRN2dnzQjcJx7/q4U6M48djlS+K+9MQTbM1B/N5YlrRp4eNJDp0VFBngXQsnop/GuJF4I/2JcCMWJo9tbRLdI9/PaRvE5YniTL4i8s6A/TMmCeVExQwPIf7eQBCLfsxnNAlqRw5Mbtbs4hIhEv0iQ9qosgl6UHoC4RcI3PX0pCKF457PzD6oIgp8apQ2WdxDUANR7p8EwT0NV0jbZfvevOxRkawgnU98oV7Wkxxf0mZNNB+xR/P0KtyvqXqxTccnwNE0iIswJL+M6E/xqK+gc3YO5oSF7F6UjbN51ZGwcIIHSDBI8r0X3l+T+y0kVZl2/JTWLEkOv4kWd/pliEzvkgwWSb+Aph40nYm+fvunw9506S9RxidRtPEH0LIlbkxSsx7E71OC4dn4gLbTZ9lZBGS2G8QJCe9ixqcO/l4+SNjEZqBQAqRNR9tIK86s6nxm41HYL2qMJOgnqNUZxI7e/RWnHJOYJmkz9th9IX1OOpfJHvhZuUHoytZiKL1g485cPBRmX9/1jEDnRr4b+W7ku5HvzVw38t3I95bIBzNn7ptmzuPqEhxNimsk9o18N/LdyHcV1418N/LdyPdGr4cTZTNzBjetA6Xl/eqf7/704xf+4Xl5ug0Uh2B5CdmI4UMxrQo+JlRtjR65Rc7ncvQuV0fhwiwjhRMPFFyawyLh0lxzLISu4IB4JokT04e/+hQTh7ly8Cvvksgh9+ysLGdPlE+T3YsOEfhchGKkM+YcqdvTsQZIGtKh39ohqWlKB4coPiu5J0s65pP4brQ9WTrJiZEsG9BQx6pIDC0ovQ85ldiYx3P3noqoR7NL7JIA0xjbgVAJKWUzpoDf5ADmEPLoMJ8olnyh4GsuKDTrCkI5ISOHoueX5eOeHFu5kHsW1YHiouvsVFBaN0eR4lz2Ud3TqbyIEz3nL+wffRLmRaVQjhxzOeAhEMUHUHkisubBNJ0pTDdTMKSogdNPXqRFx+Wu+kMGJUdwSI7MMIl7kUjwfFSOQP0lMTyfs5UFQZ5O+IlEL5dS8plZEDyCAPYhnYBwkgFLioWeACdFHAGdQh+YwwNInkOz58aK5dDeUfgZOUYgmtS4kJJJUyaoiDiRPi/L28gvVCT2pHq8rhgEiYrQiCC8IUkRvPMHyX4RrutJyfFJ84Dz+RG8KtpOZw5yBEdm4zkdQCG+jUV1GXSolWEMh/AU/cRBic9Fao6UksvRTFzmYiSskdkx4MSaNn86nM8H6Vm+snAdNUdrWTt3yCnVUcGlFVGeUXr1HtRekVeCv8ucXeH+i0mXjbrxnFH3uJO6Dz5r0ZD1/6TYqc9P44htJONAUrtZ7Mtyjzsa6Oo0M9Gdg+5qR/HW9dK6sDok+m/JMlsqlCG+YWWF0tNGjpJFagAMHStOiR0YiXpsXnO+cVmBgC2vPa301mvVXxE7I4U+vMTg0/pJDq3VDvZakDpotJWE6kgit+e8EZflewwOkHIEzHWgOkfB6jpLaElRo+Y+1LRO7/q6vBBlVxizi47yGpPklBiTgWiXjb1B6cWRVoej2oIkJMoLlp2puDZMB08WQ8uqWAgc9rAprDbCOkhyX/2L1R3W4oXWQKJTWX3lBwwSEiORpFmJDQhLcqQGGYp4snsX+rSoGycKLtliqlKc2YTQkyGZd8r4ozwtsQuzbTfQQvBy6EqNItolOQEL4ZRQQXS1bIiXWggHDlwRkdMjQC2AFAuZD4EoEMhPQZRJpodDSFxPiZizWM8pm7MnHJhpPklgHIpY6tq+UmlS/BNtHdiSQParXojkwglSriQaClzUX/rYSimBCMiWjCWl3BYX3WKhrAtZigkinPaw2Na6oK4J+ovpEY05P01zeRA59U86iIzjYU/2UtcLsdJt3MZTxtHb4rPaHEeT+TMkdmnximHV0ytOl/gufEW9PY7U76Lliz2QSDkYrsk2+QAopduffw0D7D2Nm7B4iZFt0l0ljC9G/8UzWKUvvnK3tb+NtzWO5vf3vh+Opt+Nvjf63uh7veNo+r0l+mb7cN3Zh8MT7cOjyfz2FuM23u04ms3f9WY4mmw34h5+HU6mG3GvbhxNtrdH3GgNDr4/pdJ++vjV9z/65ae//fjFvTV4982Pz4cgjhR2Fv+vAyzjcUQMx9Lt2hAYjzgSKdZaxl6/JXIeMI7m5sdfuzMmcIzmqPMf85BX1GM/pPFO/LsOiZ1T3MqU408QgzIQvzuVQ1AL23nIYdzhfFUMxOVInVYU3YtnX2PHVJVGjTNyBkIK8OFWTdzDHJGaQmKOPK7FtD70bPNwGhYjVgAecrhTvzu/lRNeSXaSSNYyLYejiMcUTDWryEgRuHyOXApt/NaiL2Z1OAH3I8fcLR36E4C7av18BlI+iGNHFot0+ZGaufhUoe6oPvnxQutwyiX6lX/A4bjwJYtnfnKdLyGJKmVte5cC++TY3Y5vPJwmLzOy4eVqhtdZ/9sl/LWPUS87fGAd9ytY7vfPaGVedlhL9thgnYM3TruiaYszW+9wu5/4fzTE+qy/5iSpdcz/lGKgYC24Dn1ja43H9LfynrHisQ8m9sO4ixtXlKHm0rQSOXpDMrt0i8WF1ODUSQciR4Rl1VcKndrvZ8uEXsM4xwNi5Huy3iLZYYVFvnU7jveKAJ4+V2oY7MmmSXxZAPzhZGzSc2/r8rNJUN6J4ebEoOh2sG7NH1zHtBD7diho43bfWMK0S7IsDqPm7mstrtz/VZ7PZb6KUlhkIwDdOTX0wik9R49olS1jmHZtpMZnCJ1TCZGe0sg4P3Ki9LucAbb9UvnAQNlgfstSCpT4NVJuGSeZTZRkNlOW4Cmvkj8+UG4l10959L54lSSl23iXQzIlM/tyrRxHyYyURJn6D6JaQPWTU/eH2Idh67cwjqid3p9K1Z9GLJ++9QkZYkOGFT9XXaR+Uh+e0nMn9A9Anf3UpWRCJ5OeUm5HlZV5OOUfuV6LzoTdl3DIi5j/GJC5OaWC6a0PTy1f4rrkBcq/r9vCha30vUMN/DiGbfj099OLF71eaM1x+vwZnUwcmqKsWOhZ6uQnmbs9Tp0UU6pOf/iiWOuFxhypfv64Y0UHVTFSGriu5NXkhJWSZFd676RV1Ej7d0ZaOrUSittNrdcEZsh9ZmK/God97dMipg07o88Elu9wyj9upKTvAZ05PKg0opPHsj27Qz8ZR1JrSe0KWh+e+0TEFi2pYUQAAXN3kwX9I0Z04Cjy08c6hdNsB51G7ehZBtzN7XC37iOHk/3Row5/xDXKpQ3az8kQUtz6XA9o/w29OY9zEOJYey1Z5JNflZ/0u3/66vtvfv34Gjln1ubSqzzvO38dzoa3cRvPO/Zte8prTNUo13SMPtJJryOxd+46/FGvbew7/KJOy9xJAUSUfV3oaBR+XW4sym7zG+nPkr7sqTplV7n8Xy5unMwtmEeqVHXj+ouGrn7IhzxSwpYrtnFRsH0tmX1C/Y30MrStA7qB4ucOyvb3r9bJ/qwjWq2hX9mP/M2P777+h/UxbmQppRSkeJtUho0qds58DpFyoqVUNJxVtBoi1qRqF45O+0qwTK3a6ENX9TrW+KHzvPbrWDqWh2iIBsQxXAySivXBVqp3POgahX3s4BiLlaJILpoujqnjYiq3F6TOYfIoTVTcjQ9P0JjYLVQvMReVnfVJyJjDEVE2Ndf1nHOhEB2f9/pE38PJSN6hQw9y/IYippAbUy4t7FyquSbVkR2INpHjz6OV7+bATZ44rt2Z3fEzqmmnXum5yKHQ07kciTdnUTJWmGivgg87cy0l39gh4hVSduwQK4yK6Pg7yvvFQ2tquYAYQwjaqYvNvAO5wvMqcCtTLtY5y0ZIjvVciXKgyqou7imwLy6EkF6HHJmzqZwL/jsy3tD8VaooSjXjOb9ClN6QiY86xlOO7NQGIC+UFFxHdC2WHvG1ovhaNUiPJiTPwdpPmqlrl8DI2ie+bcWWDLOwL7/tomF2b5HpaBGcesc1/8Ahq67jtioSQSWLwb5ZjdUl7HhPVh2Uou+zzxiBbuxDLj+FQ4v2l4SACn6SbQLfQG0mnCMxZOk3CYF8wVMDfWlZwtMVHzeevSzubvFp7e8laWvvYQLyTMVYrssD9Avn9KZBtqrLL5B2FWN+qX4Y5h9GsJiOU9PVDrnaQ/GENf849ciXbXfBEDLf06fraq1Cxv2nsuD5wIAcHyAZDuVXY5v5HZ8B/Gh2bz0WR+5hcVpcIWQT0utFO0cyrljN9eEF0O25GtopEwha3GfTr4ywEf6QDTmqPCZm6Lr/T0sY+Aq1LHDqm/ZEaPMiSMELBo+knn3Z1EkvssjWkTkovgCPDNeFkIYfbu9UgmHH0ur8pWVETeIwr+iZXPJNvFUFtnv1WXoh+PnSFjv9YSbra05AAc5KNpTih3ODh4UMJ15h7V0TUtb0R41PLOEdf7IRtw/h1p8z0EywveLBw/bd2RaY9NHir/75u998/O7XP737+98efsD48tdR9uptfObj4axqSQfWEtzEDjDQ8l6WEuRw0jwfibUhaOuvts3sSJDqlhCSqyuCWTL7PgOpUzvwvsxYwGv0uxh+cys1Rou60wY06bslsebPS62wmsAoc0Jw8sp50Y4ERuknQh72mBKhDifNcw1tubEB2xIMr3UdThoam8E4uqXXzqNsLU7PkCIyZws1iu+466OGm7pRsa+jaI8l9UcFBsTqRRyOjixL1X3CVwk9r20Nnmd8frx7RWNz8MNfuMhJ1HamtNKhlM94dJRXzUgpcNTwaqVY8tyN1tEhY5+PFZcUHLJukxjV9pFmf3M+cZjgUng3Y0Vj6ZAjwOatEIkcH8IjDCcmBR5wg7I+HzKV7b57airmubMp7Bo6GVQNUDmHB2+U09haDtxbH9tiCOHFbSIeT2RrDulIfKCuZ6OkpaRcwXyui40UsMtil/WpQ/QaGl2iV7haDIcj3JDDBhvpLW963D8keooLihw6lIJBexUcW0eZFYg/59PPJR5cBqEc+h7PHQon4SNhSzKOkhNO7hf+HlWI+Nm1G1l68EZul12A5tmLHA7jtKTW8uZdaupkeoZl1QFlf/rRP97oZDc1BA27rHHkIGJJxMWSmVYafKPcAToE2qHde5/wu1u127jqwb2dpSln5K2hE9w0bBZSSFJ/RD6jk47lkjKZc+kHCSBT/V77pE9hWe6jNbTfQmDZ3sFUvw6nazFWsgIpsG/NsmNQD+q2v7OGnVScXo4ZTNpgxccpYmfDZ86enJLS++PO8nzYFk6HE7YY3MWe+9mj7ao4C2BMB6LWmIIkc8BkCu3zEYchOgGRg47iNOGzqDOmnAfu70HLtIh8OE13JPZJGqAQjbi9NavE5UDP8tyEOZO1aPjMgDcAC8UXuGTLR6ymw1XYkJw73eq8fvz8lqiM+qK1WCeOU9Kvl6584sblkyGE+nnFhxyA5OjbrtkuyUZhKI3C4fFGoY7A4mJfIik10eM50OVy86nX4fz5lHHJA9rq/bMi1/OSHSgciS8ckAZxKkFSEBPlsuggvDIUZb+IVvCTvPZwEj2dvNB6WlrzY8ZU4Oj5W5OTdcrknsiSOL1+UITVsr9m6IgTRWIlsaCHk+hp5IVK0ipdpLEQWCSzSOiSiPr9ogD5Vf3uXxJ8NRJPx98OJ9FTho4X4RLkEv7NliwfDMT/w24AsVpxkJqoHK0yJmehvgATDyfRUwZHj+jDZa9IMRaPzq4mkBzLpEVDn8VCDSG/URUZrTvvxlDWInxUKUIOONE4F7Kl1F1nPkyLh5cx+Y5eg9t456PvSvuN/W9jp09j2gy5T7lATNyYPkHbiqXsEgWjK1rXwskOJ9qDBh+m8dMM6XQTJ14x1r4tdXyutCEVZJD1ilrgnMEnp24DKdlBnfcjuG4odMebovGU7eaZPBulgJf/tz5HMqBXsqSndFxcY11WH3x6KraT9rG8HWkfT30ZTUjTFI65RNDg2Y8asxzgfc9WTJnUwjBnyHwrPUjYJhJEek1ENIYYGSVJtD8YgtMSC4iNPQ+z2V55TrvlVWiWzMHJB90wZLMIJU8l0FFTrm+QayYMCXlHBippX09VErdIuaNrsLLOzm+ELW/jHY/apc0wFr9D4vyR5AtHACFYMKToKpTnmdM5TRTQOeIQtkeKYulTyJyLsUMzHTqwaHTVrXQN24rDzCacE/YSMTZ3UmICcFGsbXHZyVFaCpkSJTdtHkLJLB8yCad0EjlmU27uSt8fHAVwak3J4PR5StdF0DJYYNjIuJCpO28Bq6iu47P/aSQbRUpjTFtEJ4paSGrDsL2zTHQYsv91THbkmqk7kuSXll1MsyHR9HpyUMKubIqXkIPYNw82FLoJxcdlBDYi4iyxZoqQDHlNuHyltn9hWciGlpNijltrad/rCzqQqpLzRoFIyOgNFR88p+tHDtuf7kv2eq0Gn7Yl8PtRT33gSAoHZt/Q18y+x2WatHkNx2MIN5bz83N8ebPybuMdDxZfUxLtU06LiLpmoX46uXrXFFV5jKKXHIdRYquiAZSi83MMea+zIQbkuAzUMIND6rjs1VwcXL/tHcsSKOqVaF9H++j01CHZg6p+Wr+RAUdzCJ46aXgY71mfByyJi9RE2T8YC2uKf5uIqnDyXkLja6a09oZEt3UsKxi6KdnhcyJXjEPbIjOjZ+r0lmUzD08ohz3YfbTpc1+eifp6uERaOfbnwqT6IBV/KZXV4XR70GDDxndSl/FEkFAKC0ne6fP+jjkPcgSP+DaxtxAZIc5AADDxjY0Gx0pM3d5vrK2ya+Lnmj3SPm932Z7hv+5fdS1Pd9xIVudcOBs//eSvPv3FV9/94y+frS7OftSW7WWuo4l8deNyXfbU6/BHvbbR4veW27K8dPxWvOrh34c/6rUNJrvWIPjrkAzImbQrHxj79CosWZ88cSMZNjfSV0kPkklAZ1kOeFXnmxLfqHcI/jXlT9Hxu4c/6rWNvT2noxz1+Qj4u2ZVye/I/tQhp4c/6jUQeh/GXJPNltXTVqa1g+/DH/vJI5qgwzB4Cn/8y59KpeYnldmJAwCX47y0CjgX6b9fl3YyW3ttL3P9v51VbT2z/G5RqE4z+f85Cj/8OpxgF/MrgrPisR+i2HR+C198tiXdvKUVwN7FX65ZnfvLGMY6Zx9OsAtHqEiBSEs+u5bn1I6WMvCF83D3GUT5ZKdYJ9xr7R22cg4n2IVDDp5ru5lL8+rUC5jRkuEiQQFllL/QtZb9DPpOxd9Ka/JtWYk44tcU6ztJspa2T1JdRtp/yHs4KwNxur7z6jMkuUqqAUlzQVQvL0GTQKejqXX58OpQuq2VhTr1kuQsNzVG4RLn+zx9qVJ+2QHOq1MoG2UD56T8+u5X3z6TUSZXje5sPYgc1e/Zw5SWQ/h92ghnx8Me+9x1aWTAZ0Vikb3QPnM3kYVRA9Jy6AK/iLSXKu0Pm4xSxOZdk3gkn9yYYy5R4UH8dGiqseboOOlxMOZ4ua0sigInrNDKZjYS3LhflsNJ83wkntK5uVjGNd5l7130zMFSHZUdcSI0yPlQ8aK5/nDSPNeQDs4MxHwWFZG8AvXWVKlqSgAwRh+LiVsjIMNuT2oTC8avepckRrXLOf8ciRBCDm6SJ2TTxQ3qvFkj+nnP3eGkqY1k4cV4Q1h4v/r27psfP6HQYI02gqE5uUSsX1Bc0vMlA3zsyhMz/Q3mZJwCgZcKoitdrgfM/zqvwwnYoCfYCtBNUkih0MRlNHUSf5frw/ap2PGY9aZPPD89HBMvGcJLtPXbpK/L1ppU0hjTll63aLu44ddUISbWAlxzckkKtxxRTa0IunRoNSuA+rR2Fy/+lApjrx2nvL41ItMDrTmqMTqKkXkwZKEq1RbHFN7Xx4yHkIyM0wfkPIqAwutxuI38Li2WtFB+CEMEHeeas4hW5QnQ15V7mfuNtlJMXtxuW0XAkVonz7r5speCf3o9pBZmrh7oVc11/v4lfd/lMx6yg2/uJOOtZr4cTtyHLMO47WhVg9Wl+OqQcmHXhA9z2UWEVYd87T951Qm2M9UmzYvYy7dcPmU2c5jVtWvscMpuI9uKrrQV5+fxBgLYLNluFw+3vfelc2gpN4So79eIuY33PTS21Nkp0WStvm3OVZOjeJrp8MZvdiwO47B1uOIHA+mFUllc8qW1PcGH0+uJY8zhaCEF7fcp+2TOmKC5VNFADRjrNhYYq9DvU1ZKC2n/XEN8UyvSpJXj46BmluzCxCLwifLhNHziGACqNsuUU5LPPCP0OdJ+febkQSkBZDtyCn5EK+IUmtMn2F3RDqfVE4ew1UiWEqp1nnBnE76e3jTn7CvdD1tzJpZB/iaVhvlcXkp5ol7UeyP3w62NfZwNM/J7jo1KBuc6b87JLQXaLcnUnO5+849fuE8/+fqRuSl1qrJXUp8469gVriSmI/SHThK1dOnaWGIhbjdZVx11MXN64ijejwwiSb2culH01BctjjGNo9fuGVixtUSvfR1OyhqP6k6lOo6kjDZzWf3hEEj3PB2zsB8p4orl9D7SSg6jpFREQK+/sZMKIhrNXhUty1hffeRbKzodKRTfK+1M8G6Uz4LreMx3JL5FehCSRReSF0CljWc3Udz5sL5Dx70eroRDrc0q9N132eVIKCmaIpIWdBWhMHTSM024lL9NMkKmzZSPDSXn7Fb2sQfcmNXn1Z2FyrOUQQhCL6mOPOb4QCkHhKqBOD5gi4F5MRaokb+Kszhy6ZocWugoE6XELJQcKJc+A6V9E5Stg5K7gnaO5zY/tzkfkiTT0APMid/ZY4fAShz84DP41X2HUyPVycjlre/SRo/OZDliCtySahRTIBoBL0OvbIG5vQU2P9EC06Tfc3aUkVIkbF8nfOnQkscl7YbcsqFDFHwE7nScJMd0nlZONtdcdCqI/59TETcpCFLaKFfA2nuKClU5yy4Q/TRtA2gUL1QEw0dArEo1/EgxXyxdn75e931NXC5Qc8Rh3kqD+wPzuIKeDpaJKpELwqWQ3MLR+7MJn/mYVw6cG18U0tplwix5MUtpVs/Zq5k4uK6AqudsB6mGy9JBS4olSQtpaizxJmO3lvSLpltIywTFyFBMPH9RDM/5w2Mr6bJK8tXIgb5CQVl6yEXOCtpHpkPyrh06yXHc1IzqeH2H6owwfKNUlZqZVHrHZ7fSmHbLiYwLve0KvT37xKhyS0uixKKema/c3bDPfZZR1Vnai6Ck6Eq+YXC0bGZ8/ZrWZu4QLug3hsZOCNkqxKF0DAU4nKL7LV5KJNEc+ytk85J1Q9+hCKkkl4s5LGnlcxYmnIQuAFbaJgpkQeGePtefKp/hZQiVTS+/N72WzfTqn+r9qmNfLv0oGYSldZYrZHpoqKmDf2vuEMqzpP09KnMY/Drkf6fKaivtJp8kC9c5mwvOeOhp+wuNusvKd2I4LRQawt5FYOFJhT0h52ruJBMLhYahdIBtI3Lmo7qQrYzI9uLgd5DZ4Pb0UlTlvSK5W0Npopkhb6UC87zbzwu8p33SO9BvS+bdkD8I1BVvDZS6aEV4EqTDx+m3JeFrycaN+vWqtNje6gOtsElRUbnW7E6q2MJRuJDxMMCslfgZ8NNIAEovIbDdmtdGchD7BKTjV+ls2yugpbivxPgsi5iAjuBipvuUaT3nzSt2RWTNOUs7obrETQ5q5eI7lm1fLJ1UwRa7NH4+u36uhJSlTtHkDLRHF2WnsukVr2RSsTMW/QVFQIK3JX5Xr2T88iGZXTn21HXcRGETLFl3cb2Pw8mpFYpW49oWn9VTs3OA/Hg4EZAPlXYxsD0ZQwyZ0HP+IlAOtm0uGL+KL6CP/lj4GUSVvhShkmUV/JItqyEky+r+W0+21ac/+7effvJXv3f3sx99/83P3Pocx4ylRNWy2Hd79wK/V/4Du/ErylcznIO5MCVzgpbC9TQDtrGmTusIHBlhfXgOL8z4544CfRKv5d9rThBNTp8euswqZs+ZaPUhyaTsvJnzC2udUuQLYFKLFsUE5MFeiYLiJBIK1Z1G+hKm5cfsOzRE4rNHYW+IGFF80t1xSZKh9FNKx6OTBBHcIYZf8sFqd8Er0K/cYjW+1JaKvgttoblSXsXiwRFlS5dDKbbngsqO3iH0i6ZFiIE6S8JXInNeiX4s2uVZGX9qeu3PAvf1QuXIpoTz+nQc1CqVI0SkiMApe2dYGsCuR87rq7KfJspIjwZ5AvksEl9LJG5zMe6IXfpj2DFYekalbetE3zEQoYT5sMAiBXXa3yt4oPfql/kKE9Yysdy/rFBnIo2crZY7WOTfXs2P+R7S0MsTML28sv9lZ/PSPpwo0QAaez+VrWazHTTcW0F3f/4f7372nx9p+Nga5T1cryw039t1ReRrW5dPvVqHbk+/roh8L0vg0hvVJin3Atu7E/T1Jsh3jggPux7KYeW5IF9vgnyPJ/tLf8O7Jt/LXw8nSrR4prkPpcXjn5C7qFto6DPsoYvtN6TsBO/loZvUE8n74ivQLm3qGB+WFmrNZn08jT4b9nnK9aI79xEjukQQ8jIlaIB69IAMYEQIdsRYIe44t/U8ZRMMW0LBtI37j77/fTn9ksa4vaA//ZReNjnUM6dHL0h6Gyiagbuwu6sk5+PG2ElMMnak6xBafPotN4jtkdW/IHljBKFdyuhIQXBbzj8ao2a/44C0EJxN5Lhw7U8P4smPh0mi18W3NL2rNYintji9dYnuQ16NuBbxwHIlGg7Evw7NPxH4hEOQGKRw+neiq4txZCluN57G4/CNG6g6xRXvh94hntpE5tdm6pgdK/G/VUI4VY/W2KZ8hqSYUOdiQf87J2UvQmJmBJT0aVk5AmvJ7j34tiDzQP7DqfYs4zn0mPbDwY1Vni+13vvGipzlATPQ9TszcH28GTjjRLOXIZFkqOO3dJLclzXlhPDnICNpAcqaSL0giwIy+QWrfvEM9TEdTu/buI3HjFXV1EHoBfc3Hzo5hNtiNQZKj+X9tECfOOQhSCwYDk1iUTecT675p0Q3Srw+JzzlGlYIRA3Z2JVYlLchGdNIllGOWh6ggbnQkSPTs8/ZHVGDr5Bg9w8/b2ZtD+SwwNadgS7G7ZUeqCNnL0/b7w7GcB4TkZyBRy4KF+Wn38aIr3Dp7cq0ztW3YnRgVICHk/+SIU5BHDAtvFajLFToUItsn3QiWmjUg/ad9C4e5I0lxqCcSqmnlSuajJS96rQBuAIDMegZMoxBfNEVZLJftCpcHmyQZUChPNTtlXj0QBSZFHJOm6KH6s8LIzGW0bGd6vzNuYPxmsIqKExFfvF6I/f4Zk/W90SMwUaK70JyLhxO6UvGCM6GMkhVEkZ4N3LpBJY5E14wgCODMGh6+7zJsTjW7Z+DfKxIqkG2iqdV8CI2y/3oqypPKsnX4g7k9+NonU1qtztLflpVuDLoqCeNr1tL1Q5JzuGUt4NZbuM2zowY+AMgz3mPEpkr0WeITpFDUgnd2ccCslvgtlV2g/0l3K2d207VWiXpMKShW7KtNtLfObf08Ee9trHnVM5rE14vwwkkf1Ky4KfM/3CLcdDa4Y96bUNnw6KIkKQOIrBaJxryjoDm1ssYf0eK1Y3rK+NyB2/rKsn9eZtF0X6dl2Vnv7rhAfYr26NC2HaN1LLBpOwPe3He30HSbXw+I3pAJAk6Klh9QpJjBXCiK1tEjvLiT682mD55/9zkmDVY7mtzlbOAtNnpSGGz7sB7R7UaexF1+EMfPhDtsk+1lJ9rzkSfO0kWm3N6MLpXDZnaZRTYjdf1cIUqFf6UopSI0OB+zZKS5xXd+3zX7ZTz8d63axmRRkOHPDc0tgPNa+bLU6/DH/q1RjZRPZmoH//57m/+3UMs1AeNdGxUyPxy9dj9ylqYnbCivWv6eY9NLA5p4Zgb39zGUwciCIXPovTXOTxljt4+wwKZfVI9QXoAc6afJFFKIRVd9ZbBYH3/XRfHo3BWeUzDPdCFimWZmRjYwbUkRJOw00gf9gw5Y3zuJCtT/N3PpW1ei4LSnJjzQLnaIcp5zEQlqSDHPdlQO2XN4IqzTrlczZIynqVcp1SX21doYW713aUeqdejoLSJ1tWhfce6Sesa0XOlLtrvwTKXStaJT0pcxkg6B3nccfJ18eD50M/L5l6+AitQfy1Li5e7zj18NLRW1+/yoqc+WVoPTYZ+6Ue61uspLHj03G80ezvXjWY3ml0XhW4kvJHvtcmXDZeZDJe/+/rTz3/73a9/evf3v/XP5ieSYmCjMu6igVd9Sz0YTzBifEXZZO+y0lQPJKWexIuy6avw+uWfIcb4JZ98wZRqJz9vg6hnx9CVrTWZz6tvES8PvEZ93irizZHSf7jvLolvlzhxySuT2rD1vt8MUt9CFM2YnmjO4VioHlZnKhxMijOJjxuGTmruo8jznEo1x7IMxlRyv3WKfpeuqysFb9cmhtSL6EF5C9kL3Ddjyj6imFqyf3WvgriGburQoQtVH+ecrJt7iaIc/Om/c3yQ8uO3NIQPHslcE3J9Jqn5X/2AtFNczol44Vo/z7QEusltVH+Rr6tv6NULI/VjFpsOgO+zvMEqnWH+D3Erokr/luMtwZC++mbfzanAwNs4+BenpXZQsZxn91XN4QX1J0UnhyyFLp7G1EmXIGmVGP9dEXvHKNpsWy5123J6/jNILpOrH/oCVXbOpep2P89/XvtTq295N5bQbVzz4OyA8tCt9R45Buk7CQHjz4Cc82qf2DNB3Xxpb2oVovNvwiItBnIFcOorZ8TnSLOkMjJytpZbvPAhEh9xmsID5cQ5Oo8V2P4dbxabST9N0bq+7WmIY8znnVM+JY12Lf6qU2/aIIOHjnBhSH3mTW+Q15FrKlwF28R+H2q7I3tVipHpdigP0ehst0JACTM0qP427NBy2o7KEjjJ9l5z1TT7/TjLn7OEKo3V0pVh8315hmu7zg70AGULdRUL9dN/+vHdv/+Fe37bNEpySXJChTGmLNdas1JApMqqfyNumtu4jYcOl80bGJsRLtfyBjhySyJyYPPEMhqBKu0d/nBvYkh3O5d8RDDxpUTelH2bDiVB0N1VwneHDm3bxEs7nDWBbyMOSc8X4o+5BaE03lVFenrumQU/ai5IxccCaDp3+HO+iYFeMD4vhmABl/cEdzLjjukigdjfektafsgorSY5WJbGMzqfAIda52OhD3+4VxnR8A26qvk3P777+h+e5pQF78shmnTg6rvYRhlnRXPGGhzjuqSauFwogONvGUGXq8sdxWrO2/267/tsyCcfvUa38caGeOTSARj3oZP4cnRklo6XJ1VN9VxPJcEmVDGMhSgD/TOgouGE8q4oyzanItPZBOAPdRgeZcpCstViD2RRQ2Ny3EiyRb2lx3QNJ6RDPnFcUn1OoIEoTzieAo/mO7TLVZUg++SmXbYogJnOnrlNaTR1R9ShjmuFsm7D/VeP2xi2+pX57/2pHH4abiuNv56qv8XK4UH5Yl1aBK3LjqbzB09TO5n8KIcT4y/WzShCIifE98bmPVDBmurgnYgxbASIte8CajjmCngDKtmtSgNMMUIgs/eo2Tvuomjz+jwXcf5x90x2uCB2BAFlhxMa5Q7A00uKqogH/VPufunTRo2bFa0ZUqwD2gQkAeGo2qaXeugwQV0CeFSkU8o+cr3ogBLTsVbtkAG5hBWUSVeS4HZlreI/P7vvqsZmhE5umHatdcZHWaHajNNu7L2hXyZjtWDBPtLj/OsuvY5egdt4h6M81q8zKAw+hE6i9O+YT53Rs577tEelPnXSaTnkQsVRcafSuFMq4p2MoxHVs3OM3RC7oMzdlKd6OOUeN2DZrynbdiA6i+kcEiKeUkHxVBV4SQ18hilZhCeDKOvbReJIVwoXg/cVVHeIO53lvbn2cIQPCSmMKAvt43TmjLXF9nxj4gnF92Gpr4lxY68XHEJPYPFsiubyzLmE84SK71y4Ppe8dtu3JPMSfYB8Kui/kME07kpyu7SwqjC9jxsgEO/sq1wcTt1Lhut0rMVeR0bbctgsTrRLUGXix1wQPiTJsuAUoUzH99ldjabI2bMdzdaZ6tN7jYRDugW37PD22J2luZx7cUUJwBr06uKqCALdpwT72X/G/amlLgKHGk0ZkbYNqys0cmBpzty95y9/evenH90js7OZ8/cxvm3C1AJZWq/cv6u8OLr60s+9kiUxGZyLLbSevBUfeDmFL732ocS17ziccBfyqc1R9auvmJMPp6Kjn++FT5mq0sWuLFEjWFMyr+pc2+Zca30G8/P0dTjhztC0dZ2TcJpXfYVfz0sPpuBDZOrhhDNGuY/Z58HhyOdlQF0aMmXP01Uf5VnUPZxwZ/gUz2HleDxkD2vp3N4Fpd9qKCh7VXwaDa/RuVN6+aePX33/o19++tuPX3z6b1+d2rw80uq6jdu4jWNHlDVccjBaN6JVdBFPRz/hbUfJQzlJxCfuHSFvRTO83PA7eV9KfvROljbdUhYRTpU1hx8gIA1lAXG8eKM4RlsDD/QfVgA7YMolE1HyEI5yadAmpRVrjZM+Z5pzfElZ+hNyA2f7EnoJ3IUymNLXG0focGcNeWfoAvVvMrPwWcbDPAHPex3+8JeNbMVyIvvX39799W8ekiZU+mBj0wqw6ZrrgywpInvsUOlffOIsOiZK/RQlK66IPoNgC/heAluecj2d/g/7vkuh2Gtdj5vN06k2FPwmITiDKgI0pPziJd/BGcCUuA29RCVQak3HbZEXUzzWLGdeqfJK7jQ/6XbB+Z+5Ro5LA4fJkmjb0o6vT04pvY3NJ0HGOq0XM45BXHETS1jmRE2RHQkAKaKcTsZQryYg65tFhS7WHNKS4DhXz+p5NvnTaQgRhBhZCbfm1Nx92AL+DnoO6XRXdDjnwsdiNku2vAIIKIFteS3yKe+oj3tdbq0y5+94Dho+jzhkMV6KO1EFWiWIncRF1VF8Sd5bKgXdbxJ9+hbFfWvatZK6/dxq5aWVyL7xRMl/+J1rXuxP6J7CJ8+vuC6mTrZvKA36u3/66vtvfr2zb6KdXUtJlrMP2OZcVh9pIOID0M2NplQgY+/R3NPlkio9oKj4S33xOxtFcZYmm8QQhikpgTFrRYSd8L+kfxN/sXb/oraBhiSstXXnp+UZrkExmjAzCDOqGYM4srwffOdobZjzBZexZwKR11IuQ6+oK4iCdF2NmR1J6VHH12wDn6WzFNjjccmlZyKLXnLPuONcbs21ZCvhg6x4yc74UOkIIpEXWhnuBYxXn4hqVz7bdMKLkqQRS1KOBXnY+YP6NDUh1NqE+74IvLXLyBH+S64QqLmnPMWE4Yq0b3SG5dO5yJyamIN6dDS9WLZPDNnuyt0Cl+yEhIGhdw06WbBJqpn23DXkdQJT1ZgIvYVX+m6147TWZ7rFDIyQ/Xuj4lhhOSwBvhqgU0hy+nWk3cWxhDF3yCNWbm6MLeHlFPr5kDHuSAK2bV11JuUF4Vjw5N9hh5FwZ09sNKi9gfx3xlJTFiwL7aFZJ1bnwZhoIOuzFxs0WlG+G3YscbnotyRbYfqWx4esclmhC6GbipFVSankwLlZpSQrIywU7v/pL7767h9/mYpMP+4cUESiiM69bhLrtSwSUbMpahy257PL7bWHvbp1Pd0Kvo03PbTRJExbaiQxrqFCWV3inSXk0Z/JgTQ+GWYsLeT/lua7GlZHudt6VFDUoZKkOylbQ6RFfO2U5NqUXGfRRwATAdHIgYS9g7DPJ0DleUSJ5PeW6EPlx7OTkIVmmWDFKCEKWulLK5Yi+KovuGTo0JHZ0afhwZnHIrmeKkhfnXTRyHCdLq8Gc0TDPrHQBEkLCcauBItlphsucDOfyTNZ3wjpUK/a55WHXBETQzunoOTxvlbAWkkSQTCQdxL/zvLzKK6D/bT2pf3knmY/SSVXzR9CvBrQqRNDd43Y+yYfZkE9L8GfnTdv422Nche7Tqrg809mdnFn49We3BEaK0YMj5Nd3UdTqkBNZJMdJUsePODZgl3EBXZcVxoDcCXh/E6MRzi7cDK2pNODSCqcH+gTB4nhkGKwLyEfXoh0qPTJ9tNeNIp1o10ZcIpK9WjhWCTB9fTpsiDaja6/zXKfXBHpZHqaUOzA1t6eeBdmYrTWpT0zPsslS0ogTuRb+IoG2vRsrb0pu2mvhEsVL2STSjP8OkGK8nqWhucI8jqRGOdIke0mV9pN81PspjgY2IgfSrv69TZs5ajJq+rtkV3lei0yPzt38vauPVjr0tMq3eF1mPw8zrerI57EQUZSyAbVdjbHDYtXgxuD47yEFYYms+s4xoLb2I9qAcrIhCtUKdi2Q+aY+hfH8zJEQCEib8rOdtQ3VDEkIyWdu+jqYb97WSAgF1VCXaWySNuAExf8PdV/C/TGmdqNVcfIUS1rfpSx88X1KjseQpCZsmQYsJk+xop6akGZAIqUciCrpwfOwTxjgy6zOuPKlFVV9vKIgWyjtAdrDQSwcZXX81vgBWWEtGQQHyZYvM8El+NZOD/2B8Vzh4ZvU4Y5iAXS0Wu9BPPREVReL6/9on1uWlCS0+U7EicnYEvmKHLoFSSHJLBgbS/BcjANmMfHDHiYx8W/PtJh9n4p+Li0DJzZi+CHXefIkG0qTzbVT/7q+z/7+lGNE1QtkInqdwy0s7MUdVQCkH9uQ33sKJXwcu2P+Gl8Sh75GoA9FR7Z6mLuZ5pYOUJVeK6hLYaOFaJ4EfmyQlpLZ//LSeCasm5zbk2w7FW7uLPlEEX+VnyA1IPXsatTlkDxwweKNpTQiDmFbfC2qz+CeyEyovo6+CbJscyLfSxoE62H04QRmFpn/kAxFtOm96HuU3miMVXSSoVEtxKipxqj01ZsdO6GdfsZdnQO3bh2Y+im+y+/5897qk3bi2OVUo8IjFiodNi+aKBCj/M2q4GmkeM8YhRIjzqyHrWRkrxGMoPuLvZSbD1lkwzSAYXX52TvhhiqfvqzxPFJb5zt7RNK6+ZyWix6opBaYZ/1KNcVEOSOUpm+IUDH+8VbtnXyGwUzTSPRA5kZWSb2SeGKiCrMyTXtnH1FCv7t5SgvsntI5VilbDFF98ftHn9f0p+X5Betf+6qrd0+vgNiYhFzYiQrAuW6th1ZfGKg1VpgrK8oDLWQ8ll2WqinqHwOjsozHONDzptaGJUqfy2DD9VbR8xvxUMOogoFplCvW6HidquyGDMwSE/gZVAQZwJqiSX/5lTf7iSroriaTj+rM78XSPdiaXTbDgnbL/40klSbNlHnUVd5QiHlfiue12+fH/8ex0wjFhrOm62HNZ9XcI7CYunQdewll8h1qsjuBLExkKErjY9F1dX2SICAyuXqsnkkYEQhVE8Wd583SvWTMZUl6+apQ8MqkSliQLCZyibOeez/cCpm43Mg4/P//S93v/rW/d7dX//67mc/uvvzb7/7+PXj/HoQuDDD+RxULI32u0v7o4FKSuKYM6p9bmn37A33F0RBt/HZjlHxXo3Trfdqdw/qPkzJngfiCmJySa4FZCHZ0JBMiNsaO8koM2z/ngTZ4fRsjb5D7hmeBUm9fSeQrUHmgSzcJRN52mwwVND/4Clv06U/5/yKQekNaAnlcBtEdSFZbk4GT7OM/lsout5nBIHqxPFUxnWSz1KHxYlIDlF+8dxafK6xD9oYWTgmKS6ALiD1ShTmT9y7mocMEJaOIxtb8xpbuuh6xsZKaOTBSRPsuWy+OZn9iUI+J3sAm0YJIm1Lkkdc3JWJpJnUm5Eonz+Rz30hOzuBGQ48q8yu8FXULaOjCI/KJfE0SNzvU/b51mDBh+g+Y+dMSEg1ERym7gffIZe8LLXv9GZq5yvDZdV6hvJ9L0yzbIaOu/YFy5OaaLXt5uc4xjyKw97QeDqRbwvwpHEZn++DmjiIqr1jDn+86x+lMN2HquwJCzcAHF+HP8S7GTd5dFuAz3vcFuAlRrRg52l2bMH++t6C9U8yYFEOYVEZNNEf4TtJ1JdQb3Eeo1u7HPXiLFkiH5D4pGEUoioQnxH/6jspyF6PDbw+fnlZbj/+emn6bQW3cvhQdCnE/+K5SpBzEMk8kIoRFFlW5PDnc6PceRJFupLboRcnQvbUzOrEMB2nx3ZP+UR9RHDfjI/scZy+5rOctasX6LgOoqfzrNx9J0gZuPLUjaPzNi/NSBXhcIScDhNHatA0g2IDgiIHqkoRIyYmfM9Cx7gLfDe5d26ua+GwFmE7Q5wpOGLEsSN+proWY4rRSHN2+SStVoZBimLVYmZeelGi3F06VIyM7C3MPclJ8NrlnkxwAssqTKjsMW9EWLffJ7S1GqipcA6v5FjXWfyVIfvaOMTPy4Flj0CaSNGZJLfLgYxXGFKcRypc5LTXlhsNj6pr8/ZaSB8Ka+DmzT2YfEjt9CREaKVI1oFcnexFlaptKnikJ28pgigkanPspFj0lA9Xro/es0QdyY9cNBH/Sf/tWukUsTWm9Kx8rIQCTzjeHsnOEEuk9uz6cPbxXPsoymTzzpeJL8OTzLs8cOnAPST/ITCgPDrnFiTiZ+CSTvoID/+3Kbi/V9qGV33ax+Pxos0iziXXq7LnaxIUgfBRk/hOguI4G8GrV4B/p05Kyd0LSxbtaFWeTTVOqnAdEgpjTak16WGcv+qw+izFlnRMgtaQczUO+UqG69A9FjJ0ytnPsQ17n/JoBAtKSUihhTrXRP/yrVGjBPXlCEweLgVix07k0phzpBaqSwqulR6oU+oUnz7c6TKwgA3aUDqc1pdxui+sD05xibaEE7sCx/4L5Vx4ssw4dYayZFJD0zkFw7qAeNjYcHYg+5tfP6IP8EI2zSC3xMpfKbBvG1JabpEac6cX9IgspHH4KlywTFxorqgUxJgzY8cBnYMdFjASt8hjIm4Xm31JQd6JXkTWFEruAEazIR+/hZe/+JZVG56j7FBYmtKZVQytwwlvDOhAdh+VZgjr0r07yXXIKx/Ji9CrDAbJXhK316SM07XTGVVierb086vTKhuWQ2lYLo9ppyquO4kHk4AlhH7p8rjxHT6593S9z6QDkC6GghVjEYyNAFZd0jYuuS7/pdNMYK0KZJuz/WCbSZLW8nwlrYfsMQ3asTJEYyIkFL3mrRgZirpOMFLNgcSIv+Naxpw1i9JT3NdCyjjXjElXUEIXvZLQPWwuzmErt9nzsf7QTXnjceZuDpMOuu5wznOYxC6JOZ+gAAdEc6F0WBRrhx4KkrnHwdPC/HIX/DVmSI+QsiFzoS72uRDsX+jzBZ2VdH06LUc4MJxqYCDpB+KfgCs2xhfFsKApy9+547owEom+5FwrB3y/djp9bNn8FtxwiRNJOdFURziKY0RWldlAPogTizPD0MvwYOUJxXNy7ZL5lWmbDb0R4YtL4s0xSTQITs5SHBO1AmVBTOmkBuoJqb6S+rtmnlOUG5LpHxNDHMUy9kTOIa8jm/7ZzuS8mmywe2TUscStg9bn4GQ5DIAYUKyHCNFFAUdJDUbkXMYQXnnZwIeRS7hxHusRNLRCSXR4Tn0n2SFSjR7VFrlFmZRs4CzPS4H+89BRDBzpJAOphrM5XU1GmwNT5s99TW5gynrQ3F4f60xr2xFS563zjpJzRMnW09iynh6WO63UMDvg6kqYD0blGtVSgaFc/vRLY7Je53o6Y97G2xpi5GR1jnhuttSH5LFDOgnq+keGh6W1JOtLdCAXxxFvcxmwLZuKPdsaIehPYE/3MWcn6CqQ9S9y+oIcf0t5jWi5LN2U7Snq8zWQHvd0Br6Sq2Ik1cZFc+LHSZcMriOyj9jUZj+TvjxQeD1C6lmMbAws2T4SsI5/Syno7Fvz2qFS2DkDnZhmC7OXr5kKCnDMKzMZilHswRMYk0HHObVW3n86PYes2otj4IAz4siSYzYSAIrErCkqzohRhpwEWApwRkWrKRnpOuGXnw+iRG9jqdjN1DtuazOIZmBXC91lo0YfSUpfEIaEAhHbB5t4zcOf/fLroXyXjaupNK7WxxpXWvI7RRp2G5ZVy3HuNKhL7nr61Je5ns5it/F5DmnkNZDYhVdO6tICu8LjBVUkYIRb2UQcNyVhzg7tc7vB0Svi/1H0i2vIYYe2UvAOHHC78JnInIxQAeyQzGPSb3BDjPn3hRwRA/mfatXT+uwi5OAKLfnF+Vr+32dSs2UR33k4OfdDOAVHa1KlG4QfMrGFY2DJc9OwNZMv4EQeFTA80VIoBCbW5r5+ZWnFihPiCtlVlpp3thQSFIeXMJUUDUTKMxidTTTFsWKg4XhBjmq4VoA+9yltEG0laCFyOCVbnKqtCv1IbHixa4cvbb4PivV89bPfqE2RLbq5TLMd+mTS/Q//8qEhbC6zkwBOZh42bGUflGxW01Pl/cPZ7TZu4ymjhvBE6FtbYb8p2Mkv/6oLQWujHU6UZx97GtRowU0qcdhc+ndK2paoXn+epSAOJ8oLU7nGWXv/SHl8K9CFV+W8onXqPVdtoTxxRNutxV11r+5ezpS7oVy3utT4HLiYCO0bhIb9UvqvXs7jdJWg0BzZsFzIsPz627u//o17QBSboCGJItsLEVss7K16v7u0DboHQeX9p6zyXvQ9d6SQHEBo7DLuMnKkj7kUeud36EYU4rPiwvD1thT8+hq12/Tb363vMh1j9RxUi7Obsjtoym4JmXN9LsPukqzoPU18Y+XlWXW4i+bhxx3R6W94PqqdPkXHfQzqd6GG0MTv3tGOF9lzwTn8vX9NfQ1a8xiar4YT8Tl4rVTOA61s6RAskW/92fZHuXXJud9HpQdkbwC0Kdf+XL1azxeTKxSqGyq+K/dfXZaIh7LkN7l7XoaX63j5Hjx3Pd8OLVfv3Czru8vac7XnOv+6y2h1+fUIuRbNlHUMlMV59+fffv/zXzytSMeHaG3UuO/0/337MYsronxASw3h/tNaPp0/buM2jh19iiUTKIpdIt7i+J/sl/2n+C73LYgHoRL75JOJKyBgr/pR0HdOyQaSps6vbomew2nYGiAEyx3pFMY6NBYnrSX4TRKBv+Tzuhizw8kBoBaOpnQUeq6qSzmgKssAOax1CeivW9oNxKxyohuJHusZy1lkS3APKfAcB6vI2Bg3Sg/5U+V8k1sf4ThwyoeDOoS7BhuEwIcTsDW2UFSEms4psgxnmBqqxszPGgMvkk7gMvcPnUS2i8WH4ABdZyak41TOhuHTQMsqOZyETdJ2gJksBxE3SHWacKS8crRlXx47I1+CvQYQtmWnQcEb4+46T9HD6JutRUrNvPvmx3df/8MYrcUv/ru7f/9/3JuLX3z/N19/8en/+odP/+HnX3z38atP/+cv/sVDLUhUjUZ6x2lN4HpB+tCSI4HhaBlzNnCgC72MdPOTNYfRtqEww+GS8FZC5uHMfRvvYEAwI0x+zgJ7RCrklMKw+rRV+s53nPCNEGivWjKtXczqFVWJ4BcEDY3Fp0hmLwLGuEfk3CGs/rk8RK9B3SJsaEiZgKGbKR0PAv/0F0lthFCPK6EUg5iKczdmkwQf2LHLZUg6vZIBKl0GEGmuDXCgawimw6l5ydDlbogxx8SFUhlkSBmmENoBsfWqVQUNCQ+TNnbQBCfWjfuIE9KL1FAMhOPFTFS0Llg65DkKlDqcnhdxeea1SZJms60OO1hneAifItM0qHcirMlnLu5JT8r71CqPuqJHapSK/jFRhklYwZtSpA9z013DdRyxsg3JjS0+/vPd3/y7RzX3zUPw4EyKSxL4504O//hokLN+5CgAFh6b63K0I3HPHNgrV5yFPoBwne3krK3SVSPTtzLejKR+6HAViSseP8G3nH0tfDpSXPSkeDgq250941BXauo0KisKp0Xn42mz+U6alfJZgIZbrYohry6kxBMqmRAr7eqxE4ToClpMSZKIySIWhtvZHE5qoSq7ryhg3CObc0nFhFMyLGxDpVJzAelsyuQ6IpwPOlM67UTf5eOU5uT/GF5/00itnIXILwVauLWfZvwhe1JcV3pTxEU7Ja5Ely44uqfs6mEkMOp16NnKlyq2EkuyduxyQAkahKodws+j2qFOJ0g41EkJHSrlTEpSSOlICabJrZE9cXVm7JyjzaVrvP5mZshcpS82us5suaJ6do9mz5m9ubFwYcSzf73PBT1w1oEOe6+8BFGJ70+emYOHHc9y9A0DxjIPg0UWRyjpz566wTQFH34O/RykyWbgVJqBY9MMbJ2LCA1KP2oruqZ8ctE/EYtCNQIocTxXWb95726ETED6EVd3fmUGvI13M1rAodwP7JjWQeFSV0/bYrqDSW2HidnjO9REr5XZ96RBvTIdA+nKesfx66Lu/ngcybJcV7xXtJWSI1bihKO1YAlTVtqDxzDrNi6DMui/swdLl/U4fcrhxI2jjn1bJy61MFmn2FSL7lKsO3rH2HGpNfG2ZgtvprLB++FRu9ZvtWt7tPaI1YXXVAD3cPruyM08x6Su1U0TG5mhne41IqEO0oMJ1jrXHlcm9KhxBrMyFX0+0X4ARWf8XDBW1GL2W+OUeRtXWYu5PEhkWlKNv/3YObRL03Yk83rSf8/09jvTfD/6bKcQlAGIKVtXoMytblEBA/RwamNka5LSeL//yb/9/s9+/iinomB+CcDqCxFe/5e1GYedjLoGf+yVjodiksdfhz/qtQ2Ih4kMwr35woc0Ysb0idMlh7SsKMaa/PBHvbbBibfa/JGm6fHobcy/I6ILPjBxQSIgTkITp2y/Hv6o1zYk9ouhuz7hwWG+VJT2BqRHvF7UnUsOswB8OPyRr21kqwSNPJcOZQ6X5M0TV1e5QQRRwEAds4zaI4nDn/Xaxnk9ufefte9bPsXDH/V1RzZNl7LCjBsemAksdf+ggPE3+B+gdmXTlJ5RlF628pnec/mA23jHgyOXeKswY5fOu9J35GlDsQ8Kf+c01Xjt5+E6NCpBxIjYzW98awnRYDLBpyRE91nt1jQEXHhcAFDAgxBcZ7fuZyL54S35dTixnkLivpMDPFiinKlQPuw+cq8kz57P2QtbnYqsJPeQ4PPMw6n1eBrXcK3Yl8iJ4/IPLAk4gGXIVOdD3tIsajFlGYupPdhvno33V4RGc2JjtmX28iLyW/uzyk1w+GO/yohGZZimk1H56eNX3//ol5/+9uMXn/7bV6fKhU/tvHsbt3Ebh4xzgu4lr8Mf/kbxz2LcKH6j+HsfN4qfHcmGDSud2UcD9gmJQFyTIyJgzjeUZlQhn8uUoZzXGZ52G7fx0gPdGVFbBO2WOYQZpeV0EVHOGMD5qHQVmbu5k3olNe9rWXch/utwgrzQkDB9Tmg50UKO6YdOuhdLk5F4Bl0kq/SUpiQpHFEAwrmkXX/irIJ7cTyeKi80UECIfUya6ChSJFHQQpuxmxQzD5mmPi+KRAS7dGygw1+wrd533IWmV+REHOJLUSyhQxmFKh0Npxx8wVWG2Fndd/2On7FqSGY/nCAvNI40LN+wsZlHtjrpOP77n/3m06++eVr6+X6UieHcUxrZiBNJFH0xtz+2UujRtL6N22gOrl4nZ+1gXU9CHRsmh6zHxGiUwps6KTDIWkBrCF9omqhjDqfCaw45tB/IZPHZsEHlgCHVANgC8SQ7weMXh4yOBfm5OUU3Z+DmZs0uhUCuqVTb0ukUg/lzA9tiUE4pLwntxOe0DtzHOiaRjx2Sy+DDkGQcqe4qpqg2iaTRZkR3h5PgNYdoUBTEYCEDe1GyhQVmoWd5qtIgAEAo2wqfQxxq/LDDafCa4zLLxDWuz9oiXcUi/e5X//zdbz5+9+uf3v39b5/bLu2z+Bck5TuuEcBZvxI5qlfvvVD/Nm7jzNDRpPvQxrh94PhYtzq1CG0qt8ce6h3+eG9itLUtCyUdgcdKRRyh/e7e4Q93/YNrwMZwyNYiSBfn96uxDxulq7nl1pfA3dLkKv92W4LLxmUG6uNN2cMf8FVGNnVD3dQdnmTqyhoMuXrZkg7CBLntV6s8e9SVPqVGqJQy5IOhssmgHFiINuLrRUn8MKZ73NXCbo4IWnvw/SteAv0dtslahAI3aTc/tziUYm71mjc4VBQvHZcOuiISvNxwnWQxSojBROnYEvKz50POXCmrwZXninzJu+XThk737JAFfLO5B+XGFAkneUZcRbYt7SSrCJwb312+ulwgwU8jvU4vy+Fketwoy1uJO3ZMERpjh2ZbdZnpifNEiDhFeiGVfi++B5zKJOYoiMPJ9LihpaSWl/Cwo+SrlLDiUq0rgZqxIOZzKaXDyUQDFljoyQL7r//x7j99dffN//20lo8QFIPiUqTV8T6Ydpfmz3G3DNdL0KsYT+fR93LpWMIoWj/4TlpYoOTZyXaQAts9Fa3st+O1XU1oT81JHJVZ66kIZjqcXqly9UKZjofzybUNIXAfe92EbskSYC6kgBxi5pLzPc6jB6p2Kb8FKvJIy7s19YkA8XAKXNsA+dZOFy+eU/UdhEnGBVmko4ynY/9Z0Vp650kDthRD4PMf5s/tXPqSsUbCcWgvzMEYfBoVrPS/XNUGWFPvIxia4gPnIuFQr4c/7bWNMlplSmHZ0kNADnxWkveCSbmxjPaKaP/44Y/6KiObns4wPS8phbQf42bn64qDXKdQenxKd16payqLK54YXjz2vQguLf3s4ulhYPU+Fvhoq+6ar83tI14m4HqN3vFScQmim5xU0RH/FecgDMki0l4A9HWANyt+fmRODquEf+twDnri4JSZMW8up56UrUR4PdjT0Svaj0ikWbYIO5deLn79gTxh8hWImSzjwA6n0BOHpK1ArYmfecwUiQ5XqLuYzgGoD7Q1gLQDlbWOOGlKRl/6JzVqoYrUyXQJsEJT20dJ3oxRo4dT7IlDigvpzC2ur64zZBCzjNBQaeMlHUm0E1WgcD24ml1m2pf49lUWO/TENc1hPJAGumsMF2xreVUjzbQSeKjaOJxAtZFNNE+1Kn/17d03P16brkGwFDu5Z0H2aF7vuyXzoT4C4EYNQ3bVTl2thhwXnb5qSr7seCPs9LkPtgDZLkHgvktRtbAQ9QFa5HVWyctpQ82dDrDSoe2fH6xUo1cUl6Lda7aiyxMFSCTI+KgBYqpFbEZ3akrSb51KxpgSs9l+fXZczdlrCUv8cDIcQXgW0gx+dPVVSbrQbapch8RsmEax5Xmf/yIoXtB8/NfhD38oxYXhYcKUFOcw/1aiqd/d20dKfeb6ps7i+nx+JEkSSQiZD9iIGJZFEM6c6W2fOx9Ogdca2QwdWmbo3k2oSeUzbEX1Bd9JAtyc/LSzcuqJzkAHDtEPvIn228jt/r/nDbQL9/k3GzPIJ/Ana2Qi3/pEdi6/eP83/Xi2R/ByMFSPUS6BV1sq1chV+8zaJzyUXvuT5anokrUkxkIXZTDZmIN72Mg4zUM3v4ZdBy/1kP3aKI4x50/LBmFP59PRv+L06RtkDNfgKY8kNNtr1mrJo4dwWrmu4qYT9xx+orRK9ElJL6FI59SkWlx1Yzo8lBjBKU83eguXtBDqNH+SvnOn1nN+s/Kmre/ciJ5/Dn/xMACX1Jw4/bJlO2dXFc4184jflBOjxxwioIuRPa0yDLO/ZlCpozJksvbJwxRRecCB7bQ98rD13Nta7fnQDcNppO6GU7p7uoV+h6eOfG77S6SV394eKTahY+KQWvzFf56oHRs5o/u4tLn0QqRVWkxLiaPYVH6kfQxnO5/olGFDrkP04eN2PW1/XOJnk7PBqFXWDuXDx5TZHnPeQ35tIJZIz789LzZoFA5jZnpBNPpcIOo3fnA+f1w7joQtRe6+t2nZHbkmeCE4H0k015WyExXtXWJPUXFj8eUgCo5KZqVcOaiXDwrqmdleXeAKObU7r8XYBDiX6PQAi+d3uy//5z/6X374P335gy9975cP/emUdPvLn3z5g985/W3+4E5uOdy9f8Mf/et//Sd/8MMvf7Deb8Iv//D3f/gHf3L/jx/+8b/5g+7LP/6D//Hf/OHv/zH++Ye/f7qF937o/b/qpx+M/Q/6/r/vw/3P+8/9IX3NBz/vX6DvTc178/2f2veccc8b9wbjXnueszHPxZjnYsxzMea5GPNcjHkuxjxXY56rMc/VmOdqzHM15rka8wzGPIMxz2DMMxjzDMY8Q3ue20Ta95rzvL/RnOf9veY87+8153l/rz1PZ8zTGfN0xjydMU9nzNMZ8/TGPL0xT2/M0xvz9MY8vTHPwZjnYMxzMOY5GPMcjHkOxjxHY56jMc/RmOdozHM05jka85yMeU7GPCdjnpMxT0MfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfOUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMfeUMf+aY+Wv5V3+TP7V5jntu9xjy3e415bvca89zutefZ5M/tXnueTf7c7rXn2eTP7V57nk3+3O6159nkz+1ee55N/tzutefZ5M/tXnueTf7c7rXn2eTP7V57nk17abvXnmfTXtrutefZtJe2e+15Nu2l7V57nk17abvXnmfTXloM/L4Y+H0x8Pti4PfFwO+Lgd8XA78vBn5fDPy+GPh9MfD7YuD3xcDvi4HfFwO/LwZ+Xwz8vhj4fTHw+2Lg98XA74uB3xcDvy8Gfl8M/L4Y+H0x8Pti4PfFwO+Lgd8XA78vBn5fDPy+GPh9MfD7YuD3xcDvi4HfFwO/LwZ+Xwz8vhj4fTHw+2Lg98XA74uB3xcDvy8Gfl8M/L4Y+H0x8Pti4PfFwO+Lgd8XA78vBn5fDPy+GPh9MfD7YuD3xcDvi4HfFwO/LwZ+Xwz8vhj4fTHw+2Lg98XA74uB3xcDvy8Gfl8M/L4Y+H0x8Pti4PfFwO+Lgd8XA78vBn5fDPy+GPh9MfD7YuD3xcDvi4HfFwO/LwZ+Xwz8vhj4fTHw+2Lg98XA74uB3xcDvy8Gfl8M/L4Y+H0x8Pti4PfFwO+Lgd8XA78vBn5fDPy+GPh9MfD7YuD3xcDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvq4HfVwO/rwZ+Xw38vhr4fTXw+2rg99XA76uB31cDv68Gfl8N/L4a+H018Ptq4PfVwO+rgd9XA7+vBn5fDfy+Gvh9NfD7auD31cDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvwcDvoY3fh76N3+O9+jzjvfo84736POO9+jzjvfY8W/wZ77Xn2eLPeK89zxZ/xnvtebb4M95rz7PFn/Fee54t/oz32vNs8We8155niz/jvfY8W/wZ77Xn2bKX4r32PFv2UrzXnmfLXor32vNs2UvxXnueLXsp3mvPs2UvxXvtebbspXivPc+WvRTvtefZspfivfY8W/ZSvNeeZ8teivfa82zZS/Fee54teynea8+zZS/Fe+15tuyleK89z5a9FO+159myl+K99jxb9lK815xnE7/He815NvF7vNecZxO/x3vteRr6qInf4732PA191MTv8V57noY+auL3eK89T0MfNfF7vNeep6GPmvg93mvP09BHTfwe77XnaeijJn6P99rzNPRRE7/He+15Gvqoid/jvfY8DX3UxO/xXnuehj5q4vd4rz1PQx818Xu8156noY+a+D3ea8/T0EdN/B7vtedp6KMmfo/32vM09FETv8d77Xka+qiJ3+O99jwNfdTE7/Fec55N/B7vNefZxO/xXnOeTfwe77XnaeijJn6P99rzNPRRE7/He+15Gvqoid/jvfY8DX3UxO/xXnuehj5q4vd4rz1PQx818Xu815inM/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7M/C7q+L3WOi6jt/p3m6edG83T7q3myfd282T7rXnWeFPuteeZ4U/6V57nhX+pHvteVb4k+6151nhT7rXnmeFP+lee54V/qR77XlW+JPutedZ4U+6155nxV6ie+15VuwluteeZ8VeonvteVbsJbrXnmfFXqJ77XlW7CW6155nxV6ie+15VuwluteeZ8VeonvteVbsJbrXnmfFXqJ77XlW7CW6155nxV6ie+15VuwluteeZ8VeonvteVbsJbrXnmfFXqJ77XlW7CW615xnDb/TveY8a/id7jXnWcPvdK89T0Mf1fA73WvP09BHNfxO99rzNPRRDb/TvfY8DX1Uw+90rz1PQx/V8Dvda8/T0Ec1/E732vM09FENv9O99jwNfVTD73SvPU9DH9XwO91rz9PQRzX8Tvfa8zT0UQ2/0732PA19VMPvdK89T0Mf1fA73WvP09BHNfxO99rzNPRRDb/TvfY8DX1Uw+90rz1PQx/V8Dvda8/T0Ec1/E73mvOs4Xe615xnDb/TveY8a/id7rXnaeijGn6ne+15Gvqoht/pXnuehj6q4Xe6156noY9q+J3utedp6KMafqd77Xka+qiG3+leY57ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO/ewO+7BnO/+7///20wo+zIowMA</script>
 <script>
-(function () {
-  'use strict';
-  const graphId = 'queue-chart-202701';
-  const desktopVisibility = ["legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", "legendonly", true, "legendonly", "legendonly", true, true, "legendonly", "legendonly", "legendonly", "legendonly", "legendonly"];
-  const monthTitle = 'Waiting Queue Trends — 2027-01 (10-Minute Intervals)';
-  const shell = document.getElementById('chart-shell');
-  const buttons = Array.from(document.querySelectorAll('[data-pref]'));
-  const media = window.matchMedia('(max-width: 820px)');
-  const locationList = document.getElementById('location-list');
-  const locationSearch = document.getElementById('location-search');
-  const visibleCount = document.getElementById('visible-count');
-  const locationCount = desktopVisibility.length;
-  const rangeBar = document.getElementById('range-bar');
-  const rangeNote = document.getElementById('range-note');
-  const chipLegend = document.getElementById('chip-legend');
-  // On mobile, start with the busiest locations of the last 24 hours (picked on first render).
-  // Users can independently enable or hide any location using the controls above.
-  const MOBILE_START_COUNT = 10;
-  let mobileVisibility = desktopVisibility.map(value => value === true);
-  let desktopCurrentVisibility = desktopVisibility.slice();
-  let busiestPicked = false;
-  let preference = 'auto';
-  let activeMode = null;
-  let renderVersion = 0;
-  let rangeKey = 'all';  // a key of windowFor(), or 'custom' after the user zooms or pans
-  let ownRelayoutCount = 0;
+let historyTail = null;
+let currentData = null;
+let currentWin = "all";
 
-  // Timestamps are naive KST strings; parsing them as local time keeps KST wall-clock maths.
-  const ts = value => new Date(String(value).replace(' ', 'T')).getTime();
-  const ys = trace => (trace.y && trace.y._inputArray) ? trace.y._inputArray : trace.y;
-  function getXTimes(trace) {
-    if (!trace || !trace.x) return [];
-    if (trace._xTimes && trace._xTimes.length === trace.x.length) return trace._xTimes;
-    const out = new Float64Array(trace.x.length);
-    for (let k = 0; k < trace.x.length; k++) out[k] = ts(trace.x[k]);
-    trace._xTimes = out;
-    return out;
-  }
-  const pad = n => String(n).padStart(2, '0');
-  const fmt = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const shortTime = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const esc = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let chartTimes = []; // can span two months, unlike the selected month's CSV
+let renderId = 0;
 
-  function dataBounds(graph) {
-    let lo = Infinity, hi = -Infinity;
-    graph.data.forEach(t => {
-      const xt = getXTimes(t);
-      if (xt.length) {
-        if (xt[0] < lo) lo = xt[0];
-        if (xt[xt.length - 1] > hi) hi = xt[xt.length - 1];
-      }
+
+
+/** The day a Today or Yesterday button means, in KST; empty for the other buttons. */
+function winDay(win) {
+  const back = win === "today" ? 0 : win === "yesterday" ? 1 : -1;
+  return back < 0 ? "" : new Date(Date.parse(currentData.timestamps.at(-1).slice(0,19) + "Z") - back * 86400000).toISOString().slice(0, 10);
+}
+
+/** First and last moment shown. The chart ignores time zones, so both are written in KST like the timestamps. */
+function windowOf(win, timestamps) {
+  const last = timestamps[timestamps.length - 1].slice(0, 19);
+  const day = winDay(win);
+  if (win === "today") return [day + "T00:00:00", last > day + "T01:00:00" ? last : day + "T01:00:00"];
+  if (win === "yesterday") return [day + "T00:00:00", day + "T23:59:59"];
+  if (win === "all") return [timestamps.length === 1 ?
+    new Date(Date.parse(last + "Z") - 600000).toISOString().slice(0,19) : timestamps[0].slice(0, 19), last];
+  const hours = win === "12h" ? 12 : win === "1d" ? 24 : 168;
+  return [new Date(Date.parse(last + "Z") - hours * 3600 * 1000).toISOString().slice(0, 19), last];
+}
+
+/** Each spot's line, its latest reading, and its peak between start and end. */
+function spotRows(data, [start, end]) {
+  const times = data.timestamps;
+  const latest = times.at(-1);
+  const hour = hourlyTimes(latest);
+  const inside = times.map((ts) => ts.slice(0, 19) >= start && ts.slice(0, 19) <= end);
+  return Object.entries(data.spots).map(([id, s]) => {
+    let peak = -1, peakAt = "";
+    const y = times.map((ts, i) => {
+      const v = s.values[ts];
+      if (v === undefined || v < 0) return null;
+      if (inside[i] && v > peak) { peak = v; peakAt = ts; }
+      return v;
     });
-    return [lo, hi];
-  }
+    const at = s.values[latest] === undefined ? times.at(-2) : latest;
+    const now = s.values[at];
+    const staleAt = now !== undefined && at !== latest ? at : "";
+    const trend = hour.map(ts => {
+      const v = s.values[ts] ?? data.previousHour?.[id]?.values[ts];
+      return v >= 0 ? v : null;
+    });
+    const change = v => !staleAt && now >= 0 && v !== null ? now - v : null;
+    return { id, name: s.spot_name || "Spot", y, now, staleAt, peak, peakAt,
+      trend, d10: change(trend[5]), d60: change(trend[0]) };
+  });
+}
 
-  function windowFor(key, graph) {
-    const [lo, hi] = dataBounds(graph);
-    if (!isFinite(lo) || !isFinite(hi)) return [lo, hi];
-    const end = hi + 15 * 60e3;
-    const midnight = new Date(hi); midnight.setHours(0, 0, 0, 0);
-    const day = midnight.getTime();
-    switch (key) {
-      case '12h': return [hi - 12 * 3600e3, end];
-      case 'today': return [day, end];
-      case 'yesterday': return [day - 86400e3, day];
-      case 'week': return [hi - 7 * 86400e3, end];
-      default: return [lo, hi];
-    }
-  }
+// Match timestamps, never array positions. A skipped poll must leave a gap.
+function hourlyTimes(latest) {
+  const end = Date.parse(latest.slice(0, 19) + "Z");
+  return Array.from({ length: 7 }, (_, i) =>
+    new Date(end - (6 - i) * 600000).toISOString().slice(0, 19) + "+09:00");
+}
 
-  function currentWindow(graph) {
-    const range = graph._fullLayout.xaxis.range;
-    return [ts(range[0]), ts(range[1])];
-  }
+// "쿠팡 인천14센터" and "밀크런 인천" both sort under 인천, 인천5 comes before 인천14, and "인천 41 센터" equals 인천41센터.
+const collator = new Intl.Collator("ko", { numeric: true });
+const centerName = (name) => name.replace(/^(쿠팡|밀크런)\s+/, "").replace(/\s/g, "");
+const movement = (key, direction) => (a, b) =>
+  Number(a[key] === null) - Number(b[key] === null) || direction * (b[key] - a[key]);
+const SORTS = {
+  up10: ["↑ 10m", "largest rise", movement("d10", 1)],
+  down10: ["↓ 10m", "largest drop", movement("d10", -1)],
+  up60: ["↑ 1h", "largest rise", movement("d60", 1)],
+  down60: ["↓ 1h", "largest drop", movement("d60", -1)],
+  now: ["Last", "longest queue first", (a, b) => Number(!!a.staleAt) - Number(!!b.staleAt) || (b.now ?? -3) - (a.now ?? -3)],
+  peak: ["Peak", "highest first", (a, b) => b.peak - a.peak],
+  name: ["Name", "by center", (a, b) => collator.compare(centerName(a.name), centerName(b.name))],
+  id: ["Number", "lowest first", (a, b) => a.id - b.id],
+};
+const COLORS = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"];
+const DASHES = ["solid", "dash", "dot", "dashdot", "longdash"];
 
-  function shownTraces(graph, from, to, visibilityOverride) {
-    return graph.data.map((trace, index) => {
-      const visible = visibilityOverride && index in visibilityOverride ? visibilityOverride[index] : trace.visible;
-      if (visible === 'legendonly' || visible === false) return null;
-      const y = ys(trace);
-      const xt = getXTimes(trace);
-      let latest = null, peak = null;
-      for (let k = 0; k < xt.length; k++) {
-        const x = xt[k];
-        if (x < from || x > to) continue;
-        const v = y[k];
-        if (v == null || !isFinite(v)) continue;
-        latest = v; if (peak == null || v > peak) peak = v;
-      }
-      return { index, latest, peak };
-    }).filter(Boolean);
-  }
+let rows = [];            // every spot in the chart data, in list order
+let picked = "threshold";       // "top", "all", or a list of spot ids
+let sortBy = "peak";
+const ranks = {
+  peak: ["Peak", r => r.peak >= 0],
+  now: ["Last", r => !r.staleAt && r.now >= 0],
+  up10: ["10m rise", r => r.d10 > 0],
+  down10: ["10m drop", r => r.d10 < 0],
+  up60: ["1h rise", r => r.d60 > 0],
+  down60: ["1h drop", r => r.d60 < 0],
+};
+let rankBy = "peak";
+let favorites = new Set();
+const filters = new Set();
+let query = "";
+let topIds = [];
+let grouped = new Set();  // spots listed under "Shown"; follows a click a second later
+let undoSolo = null;      // what a second double-click brings back
+let beforeClick = "top";
+let hot = "";             // the spot being pointed at
+let zoom = {};            // the ranges the visitor zoomed to, by axis
+let moveTimer = 0;
+let hotTimer = 0;
+const slots = new Map();  // spot id -> its color and dash
 
-  function yRangeFor(graph, from, to, visibilityOverride) {
-    const peak = Math.max(0, ...shownTraces(graph, from, to, visibilityOverride).map(item => item.peak ?? 0));
-    return [0, Math.max(5, Math.ceil(peak * 1.08 + 1))];
-  }
+try {
+  const saved = JSON.parse(localStorage.getItem("queue.preferences")) || {};
+  if (Object.hasOwn(SORTS, saved.sortBy)) sortBy = saved.sortBy;
+  if (Object.hasOwn(ranks, saved.rankBy)) rankBy = saved.rankBy;
+  if (Array.isArray(saved.favorites)) favorites = new Set(saved.favorites.map(String));
+  if (["all", "top", "threshold"].includes(saved.picked) || Array.isArray(saved.picked)) picked = saved.picked;
+} catch {}
+function remember() {
+  try { localStorage.setItem("queue.preferences", JSON.stringify({ sortBy, picked, rankBy, favorites: [...favorites] })); } catch {}
+}
 
-  // Layout keys for the selected time window plus a y-axis fitted to it, merged into one redraw.
-  function rangeLayout(graph, visibilityOverride) {
-    const [lo, hi] = dataBounds(graph);
-    if (!isFinite(lo) || !isFinite(hi)) return {};
-    const out = {};
-    let from, to;
-    if (rangeKey === 'custom') {
-      [from, to] = currentWindow(graph);
-    } else {
-      [from, to] = windowFor(rangeKey, graph);
-      out['xaxis.range'] = [fmt(from), fmt(to)];
-      out['xaxis.autorange'] = false;
-    }
-    out['yaxis.range'] = yRangeFor(graph, from, to, visibilityOverride);
-    out['yaxis.autorange'] = false;
-    return out;
-  }
+const normalize = value => value.normalize("NFKC").toLowerCase().replace(/[\s_-]+/g, "");
+function matches(r) {
+  if (query && !normalize(r.name).includes(query) && !r.id.includes(query)) return false;
+  if (filters.has("favorites") && !favorites.has(r.id)) return false;
+  // Choose either or both options in each pair. Combine the two pairs.
+  return [["쿠팡", "밀크런"], ["상차", "하차"]].every(pair =>
+    !pair.some(key => filters.has(key)) || pair.some(key => filters.has(key) && r.name.includes(key)));
+}
+function selectedIds() {
+  if (picked === "threshold") return new Set(rows.filter(r => r.peak >= 15).map(r => r.id));
+  const want = picked === "top" ? topIds : picked;
+  return new Set(rows.map(r => r.id).filter(id => want === "all" || want.includes(id)));
+}
+function shownIds() {
+  const selected = selectedIds();
+  return new Set(rows.filter(r => selected.has(r.id) && matches(r)).map(r => r.id));
+}
 
-  async function ownUpdate(fn) {
-    ownRelayoutCount++;
-    try { await fn(); } finally { ownRelayoutCount--; }
+/** A spot keeps its color; one that comes back only gets a new one if another line took it. */
+function giveColors(shown) {
+  const used = new Set();
+  const waiting = [];
+  for (const id of shown) {
+    if (slots.has(id) && !used.has(slots.get(id))) used.add(slots.get(id));
+    else waiting.push(id);
   }
-
-  function pickBusiest(graph) {
-    const [, hi] = dataBounds(graph);
-    if (!isFinite(hi)) return graph.data.map(() => false);
-    const ranked = shownTraces(graph, hi - 86400e3, hi, Object.fromEntries(graph.data.map((_, i) => [i, true])))
-      .sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1));
-    const keep = new Set(ranked.slice(0, MOBILE_START_COUNT).map(item => item.index));
-    return graph.data.map((_, index) => keep.has(index));
+  let n = 0;
+  for (const id of waiting) {
+    while (used.has(n)) n++;
+    slots.set(id, n);
+    used.add(n);
   }
+}
+const colorOf = (id) => COLORS[slots.get(id) % COLORS.length];
+const dashOf = (id) => DASHES[Math.floor(slots.get(id) / COLORS.length) % DASHES.length];
 
-  function markRangeButtons() {
-    if (!rangeBar) return;
-    rangeBar.querySelectorAll('button[data-range]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.range === rangeKey)));
+const nowText = (now) => now === undefined ? "–" : now === -2 ? "closed" : now < 0 ? "failed" : String(now);
+const readingLabel = (r) => r.staleAt ? "Stale " + nowText(r.now) + " from " + r.staleAt.slice(5, 16).replace("T", " ") : nowWord() + " " + nowText(r.now);
+const nowWord = () => currentData.complete ? "Last" : "Last";
+function peakTime(r) {
+  const last = currentData.timestamps[currentData.timestamps.length - 1];
+  return r.peakAt.slice(0, 10) === last.slice(0, 10) ? r.peakAt.slice(11, 16) : r.peakAt.slice(5, 16).replace("T", " ");
+}
+
+const rolling = win => ["12h", "1d", "7d", "yesterday"].includes(win);
+
+
+async function previousMonth(previous) {
+  return { timestamps: historyTail.timestamps, spots: historyTail.spots };
+}
+async function chartData(data, win) {
+  if (!data.timestamps.length) return data;
+  const [start] = windowOf(win, data.timestamps);
+  const previous = start.slice(0, 7);
+  if (!rolling(win) || previous === data.month) {
+    // During the first hour of the month only, use last month's readings for deltas.
+    // Keep those timestamps out of the month chart, its peak and its download.
+    const priorMonth = hourlyTimes(data.timestamps.at(-1))[0].slice(0, 7);
+    if (priorMonth === data.month) return data;
+    const prior = await previousMonth(priorMonth).catch(() => null);
+    return { ...data, previousHour: prior?.spots };
   }
-
-  function renderRangeInfo(graph) {
-    const [lo, hi] = dataBounds(graph);
-    if (!isFinite(lo) || !isFinite(hi)) {
-      if (rangeNote) rangeNote.textContent = 'No queue readings in this month.';
-      if (chipLegend && resolvedMode() === 'mobile') {
-        chipLegend.innerHTML = '<div class="chip-help">No queue readings in this month.</div>';
-      }
-      return;
-    }
-    const [from, to] = currentWindow(graph);
-    if (rangeNote) rangeNote.textContent = `Showing ${shortTime(from)} to ${shortTime(to)} KST`;
-    if (!chipLegend || resolvedMode() !== 'mobile') return;
-    const items = shownTraces(graph, from, to).sort((a, b) => (b.peak ?? -1) - (a.peak ?? -1));
-    chipLegend.innerHTML = items.length
-      ? '<div class="chip-help">Sorted by peak in this window. Tap a location to hide it. Add more under Show / hide locations.</div>' +
-        items.map(item => {
-          const full = graph._fullData[item.index];
-          const color = (full && full.line && full.line.color) || '#64748b';
-          const name = String(graph.data[item.index].name).replace(/^쿠팡\s*/, '').replace(/\s*\(\d+\)\s*$/, '');
-          const value = item.peak == null ? 'no data' : `peak ${item.peak}`;
-          return `<button type="button" class="chip" data-trace="${item.index}"><i style="background:${esc(color)}"></i><span>${esc(name)}</span><b>${value}</b></button>`;
-        }).join('')
-      : '<div class="chip-help">No locations shown. Open Show / hide locations to pick some.</div>';
+  const prior = await previousMonth(previous);
+  const times = prior.timestamps.filter(t => t.slice(0, 19) >= start && t.slice(0, 7) === previous);
+  if (!times.length) return data;
+  const spots = { ...data.spots };
+  for (const [id, spot] of Object.entries(prior.spots)) {
+    const entries = times.filter(t => spot.values[t] !== undefined).map(t => [t, spot.values[t]]);
+    if (entries.length) spots[id] = {
+      spot_name: spots[id]?.spot_name || spot.spot_name,
+      values: { ...Object.fromEntries(entries), ...spots[id]?.values },
+    };
   }
+  return { ...data, timestamps: [...times, ...data.timestamps], spots };
+}
 
-  // Show or hide one trace, refitting the y-axis in the same redraw.
-  async function setTraceVisible(graph, index, shown) {
-    const value = shown ? true : 'legendonly';
-    const layout = rangeLayout(graph, { [index]: value });
-    await ownUpdate(() => Plotly.update(graph, { visible: [value] }, layout, [index]));
-    renderRangeInfo(graph);
-  }
+/** Preserve the selected month, custom selection and zoom on live updates. */
+async function renderChart(live) {
+  const id = ++renderId;
 
+  if (!currentData) return;
+  const msg = document.getElementById("msg");
+  const month = currentData;
+  let view;
   try {
-    const saved = localStorage.getItem('queue-layout-preference');
-    if (saved === 'mobile' || saved === 'desktop' || saved === 'auto') preference = saved;
-  } catch (_) {}
-
-  function resolvedMode() {
-    return preference === 'auto' ? (media.matches ? 'mobile' : 'desktop') : preference;
+    view = await chartData(month, currentWin);
+  } catch {
+    if (id !== renderId || currentData !== month) return;
+    msg.textContent = "Previous month unavailable. Select the window again to retry.";
+    msg.style.display = "block";
+    document.getElementById("spots").hidden = true;
+    if (window.Plotly) Plotly.purge("chart");
+    return;
   }
-
-  function updateVisibleCount() {
-    const count = mobileVisibility.filter(Boolean).length;
-    if (visibleCount) visibleCount.textContent = `${count} / ${locationCount} shown`;
+  if (id !== renderId || currentData !== month) return;
+  chartTimes = view.timestamps;
+  document.getElementById("spots").hidden = !chartTimes.length;
+  if (!chartTimes.length) {
+    msg.textContent = "No snapshots collected yet for " + month.month + ".";
+    msg.style.display = "block";
+    rows = [];
+    if (window.Plotly) Plotly.purge("chart");
+    return;
   }
+  msg.style.display = "none";
+  rows = spotRows(view, windowOf(currentWin, chartTimes));
+  sortRows();
+  if (!live) zoom = {};
+  pickTop();
+  update(true);
+}
 
-  function updateLocationCheckboxes() {
-    if (!locationList) return;
-    locationList.querySelectorAll('input[data-trace]').forEach(input => {
-      const index = Number(input.dataset.trace);
-      input.checked = !!mobileVisibility[index];
-    });
-    updateVisibleCount();
+function sortRows() {
+  rows.sort((a, b) => SORTS[sortBy][2](a, b) || b.peak - a.peak || a.id - b.id);
+}
+
+function pickTop() {
+  topIds = rows.filter(r => matches(r) && ranks[rankBy][1](r))
+    .sort((a, b) => SORTS[rankBy][2](a, b) || b.peak - a.peak || a.id - b.id)
+    .slice(0, 15).map(r => r.id);
+}
+
+/** Draw the chart and the list. Rows change groups now, or a second after the last click. */
+function update(moveNow) {
+  if (!rows.length || !currentData) return;
+  const shown = shownIds();
+  giveColors(rows.filter((r) => shown.has(r.id)).sort(SORTS.peak[2]).map((r) => r.id)); // busiest first, whatever the sorting
+  clearTimeout(moveTimer);
+  if (moveNow) grouped = shown;
+  else moveTimer = setTimeout(() => { grouped = shownIds(); renderList(); }, 1000);
+  renderList();
+  if (window.Plotly) drawChart(shown);
+}
+
+function drawChart(shown) {
+  const [start, end] = windowOf(currentWin, chartTimes);
+  const traces = rows.filter((r) => shown.has(r.id)).map((r) => ({
+    uid: r.id,
+    type: "scatter",
+    mode: "lines",
+    name: spotLabel(r.id, r.name),
+    x: chartTimes,
+    y: r.y,
+    opacity: hot && shown.has(hot) && hot !== r.id ? 0.15 : 1,
+    line: { width: 1.8, color: colorOf(r.id), dash: dashOf(r.id) },
+    hoverlabel: { bgcolor: "#fff", bordercolor: colorOf(r.id), font: { color: "#172033" }, align: "left" },
+    hovertemplate: "<b>" + spotLabel(r.id, r.name).replace(/</g, "&lt;") + "</b><br>%{x|%Y-%m-%d %H:%M}<br>%{y} waiting<br><b>" +
+      readingLabel(r) + " · 10m " + deltaText(r.d10) + " · 1h " + deltaText(r.d60) + (r.peak < 0 ? "" : " · Peak " + r.peak + " at " + peakTime(r)) + "</b><extra></extra>",
+  }));
+  const chart = document.getElementById("chart");
+  const isNew = !chart.data;
+  Plotly.react(chart, traces, {
+    modebar: { uirevision: 1 }, // keep the tool the visitor picked
+    margin: { t: 20, r: 16, b: 40, l: 48 },
+    hovermode: "closest",
+    // On a touch screen, dragging must scroll the page to reach the list.
+    dragmode: window.matchMedia("(hover: none)").matches ? false : "zoom",
+    showlegend: false,
+    xaxis: { type: "date", rangeslider: {visible: !mobile(), thickness: 0.09}, range: zoom.xaxis || [start, end] },
+    yaxis: { title: {text:"Parties ahead"}, range: zoom.yaxis || [0, Math.max(5, ...rows.map((r) => shown.has(r.id) ? r.peak * 1.08 : 0))] },
+    annotations: traces.length ? [] : [{ text: !rows.some(matches) ? "No matching centers" :
+      picked === "top" ? "No eligible readings for this ranking" : "Choose a spot from the list", showarrow: false, xref: "paper", yref: "paper", x: 0.5, y: 0.5 }],
+  }, { responsive: true, scrollZoom: !mobile(), displaylogo: false, doubleClick: false, modeBarButtonsToRemove: ["resetScale2d"] });
+  if (!isNew) return;
+  const unzoom = () => {
+    zoom = {};
+    drawChart(shownIds());
+  };
+  chart.on("plotly_doubleclick", unzoom);
+  chart.on("plotly_relayout", (change) => {
+    if (change["xaxis.autorange"] || change["yaxis.autorange"]) return unzoom();
+    for (const key in change) {
+      const axis = key.split(".")[0];
+      if (key.startsWith(axis + ".range")) zoom[axis] = chart.layout[axis].range.slice();
+    }
+  });
+}
+
+function node(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+const deltaText = value => value === null ? "–" : value > 0 ? "+" + value : String(value);
+function deltaCell(value, interval) {
+  const span = node("span", "delta" + (value > 0 ? " up" : value < 0 ? " down" : ""), deltaText(value));
+  span.title = interval + " change " + (value === null ? "unavailable" : deltaText(value));
+  span.setAttribute("aria-label", span.title);
+  return span;
+}
+
+/** Seven samples, each ten minutes apart. Keep gaps and show isolated samples. */
+function sparkline(trend, color) {
+  const points = trend.filter(v => v !== null);
+  if (!points.length) return null;
+  const min = Math.min(...points), range = Math.max(...points) - min;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 68 18");
+  svg.setAttribute("class", "spark");
+  svg.setAttribute("aria-hidden", "true");
+  let d = "";
+  trend.forEach((v, i) => {
+    if (v === null) return;
+    const y = range ? 16 - 14 * (v - min) / range : 9;
+    d += (i && trend[i - 1] !== null ? "L" : "M") + (2 + i * 10.5) + " " + y.toFixed(1);
+    if (trend[i-1] == null && trend[i+1] == null) d += "h0.2";
+  });
+  const path = document.createElementNS(svg.namespaceURI, "path");
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", color || "#7d8fa9");
+  path.setAttribute("stroke-width", "1.8");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  svg.append(path);
+  return svg;
+}
+
+function renderList() {
+  const list = document.getElementById("spot-list");
+  const focused = document.activeElement?.dataset;
+  const matching = rows.filter(matches);
+  document.getElementById("count").textContent = matching.length + " / " + rows.length;
+  document.getElementById("reset").hidden = !filters.size && !document.getElementById("search").value;
+  const top = list.scrollTop;
+  const shown = shownIds();
+  list.replaceChildren(...[["Shown", true], ["Hidden", false]].map(([title, isShown]) => {
+    const group = matching.filter((r) => grouped.has(r.id) === isShown);
+    const box = node("div");
+    const head = node("div", "row head");
+    head.append(node("span"), node("span", "", title + " (" + group.length + ") · 1h trend"),
+      node("span", "", nowWord()), node("span", "", "Δ10m"), node("span", "", "Δ1h"), node("span", "", "Peak"));
+    box.append(head, ...group.map((r) => {
+      const on = shown.has(r.id);
+      // "off" follows the group, so rows do not disappear on a phone while they wait to move.
+      const item = node("div", "item" + (isShown ? "" : " off"));
+      const star = node("button", "star", favorites.has(r.id) ? "★" : "☆");
+      star.dataset.star = r.id;
+      star.title = (favorites.has(r.id) ? "Remove from favorites" : "Add to favorites") + " · " + spotLabel(r.id, r.name);
+      star.setAttribute("aria-label", star.title);
+      star.setAttribute("aria-pressed", favorites.has(r.id));
+      const row = node("button", "row");
+      row.dataset.id = r.id;
+      row.setAttribute("aria-pressed", on);
+      const swatch = node("span", "swatch");
+      const c = on && colorOf(r.id);
+      swatch.style.background = !on ? "none" : dashOf(r.id) === "solid" ? c : "repeating-linear-gradient(90deg," + c + " 0 3px,#fff 3px 5px)";
+      swatch.style.border = on ? "0" : "1.5px solid #94a3b8";
+      const name = node("span", "name", r.name);
+      const meta = node("small", "meta");
+      meta.append(node("span", "", r.id));
+      const spark = sparkline(r.trend, c);
+      if (spark) {
+        meta.title = "Last hour · scaled per spot · " + r.trend.map(v => v ?? "–").join(" · ");
+        meta.append(spark);
+      }
+      name.append(meta);
+      const peak = node("span");
+      peak.append(node("b", "", r.peak < 0 ? "–" : r.peak));
+      if (r.peak > 0) peak.append(node("small", "", peakTime(r)));
+      const current = node("span", r.staleAt ? "stale" : "");
+      current.append(node(r.now >= 0 ? "b" : "span", r.now >= 0 ? "" : "word", nowText(r.now)));
+      if (r.staleAt) {
+        current.append(node("small", "", "Stale"), node("small", "", r.staleAt.slice(11, 16)));
+        current.title = readingLabel(r);
+      }
+      row.append(swatch, name, current, deltaCell(r.d10, "10 minute"), deltaCell(r.d60, "1 hour"), peak);
+      const link = node("a", "spot-link", "↗");
+      link.dataset.spot = r.id;
+      link.href = "https://store.nowwaiting.co/spots/" + encodeURIComponent(r.id);
+      link.title = "Open " + spotLabel(r.id, r.name) + " on NowWaiting (new tab)";
+      link.setAttribute("aria-label", link.title);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      item.append(star, row, link);
+      return item;
+    }));
+    return box;
+  }));
+  if (!matching.length) {
+    const empty = node("div", "empty", filters.has("favorites") && !favorites.size
+      ? "Star a center to add it to Favorites." : "No centers match these filters.");
+    const reset = node("button", "", "Clear filters");
+    reset.addEventListener("click", resetFilters);
+    empty.append(reset);
+    list.replaceChildren(empty);
   }
-
-  function filterLocations() {
-    if (!locationList || !locationSearch) return;
-    const query = locationSearch.value.trim().toLocaleLowerCase();
-    locationList.querySelectorAll('.location-option').forEach(option => {
-      option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
-    });
+  list.scrollTop = top;
+  if (focused?.id || focused?.star || focused?.spot) {
+    const key = focused.spot ? "spot" : focused.star ? "star" : "id";
+    list.querySelector('[data-' + key + '="' + focused[key] + '"]')?.focus({ preventScroll: true });
   }
+  const hidden = matching.filter(r => !grouped.has(r.id)).length;
+  const more = document.getElementById("more");
+  more.textContent = hidden - 5 + " more";
+  more.hidden = hidden <= 5 || document.getElementById("spots").classList.contains("open");
+  document.querySelectorAll("button[data-pick]").forEach(b => {
+    const active = b.dataset.pick === picked || (b.dataset.pick === "none" && !picked.length);
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", active);
+  });
+  document.querySelector("#sort-btn span").textContent = SORTS[sortBy][0];
+}
 
-  async function applyMode() {
-    const thisVersion = ++renderVersion;
-    const mode = resolvedMode();
-    document.body.dataset.mode = mode;
-    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.pref === preference)));
+function pick(value, moveNow) {
+  picked = value;
+  remember();
+  update(moveNow);
+}
 
-    if (!window.Plotly || !document.getElementById(graphId)?.data) {
-      requestAnimationFrame(applyMode);
+function setHot(id) {
+  if (id === hot) return;
+  hot = id;
+  clearTimeout(hotTimer);
+  hotTimer = setTimeout(() => {
+    const traces = document.getElementById("chart").data || [];
+    if (!traces.length) return;
+    const fade = traces.some((t) => t.uid === hot);
+    Plotly.restyle("chart", { opacity: traces.map((t) => fade && t.uid !== hot ? 0.15 : 1) });
+  }, 60);
+}
+
+function applyFilters() {
+  document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", filters.has(b.dataset.filter)));
+  document.getElementById("spot-list").scrollTop = 0;
+  pickTop();
+  update(true);
+}
+
+function resetFilters() {
+  document.getElementById("search").value = query = "";
+  filters.clear();
+  applyFilters();
+}
+
+function setupList() {
+  const rank = document.getElementById("rank");
+  for (const [key, [name]] of Object.entries(ranks)) rank.add(new Option(name, key));
+  rank.value = rankBy;
+  rank.addEventListener("change", () => {
+    sortBy = rankBy = rank.value;
+    sortRows();
+    pickTop();
+    pick("top", true);
+    document.getElementById("spot-list").scrollTop = 0;
+  });
+  document.getElementById("search").addEventListener("input", e => {
+    query = normalize(e.target.value);
+    applyFilters();
+  });
+  document.getElementById("reset").addEventListener("click", resetFilters);
+  document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {
+    const key = b.dataset.filter;
+    if (!filters.delete(key)) filters.add(key);
+    applyFilters();
+  }));
+  const list = document.getElementById("spot-list");
+  const canHover = window.matchMedia("(hover: hover)").matches;
+  const idAt = (e) => e.target.closest("button.row")?.dataset.id || "";
+  list.addEventListener("click", (e) => {
+    const star = e.target.closest("[data-star]")?.dataset.star;
+    if (star) {
+      if (!favorites.delete(star)) favorites.add(star);
+      remember();
+      if (filters.has("favorites")) {
+        pickTop();
+        update(true);
+      } else renderList();
       return;
     }
-    const graph = document.getElementById(graphId);
-    const traceIndices = desktopVisibility.map((_, index) => index);
-    // plotly.py wraps the graph in a div with a fixed height; keep both in step with the layout.
-    const setHeight = px => { graph.style.height = `${px}px`; if (graph.parentElement) graph.parentElement.style.height = `${px}px`; };
-
-    try {
-      if (mode === 'mobile') {
-        if (!busiestPicked) {
-          busiestPicked = true;
-          mobileVisibility = pickBusiest(graph);
-          updateLocationCheckboxes();
-        }
-        const visibility = mobileVisibility.map(shown => shown ? true : 'legendonly');
-        setHeight(500);
-        await ownUpdate(async () => {
-          if (traceIndices.length) await Plotly.restyle(graph, 'visible', visibility, traceIndices);
-          if (thisVersion !== renderVersion) return;
-          updateVisibleCount();
-          await Plotly.relayout(graph, {
-            'title.text': '',
-            'height': 500,
-            'showlegend': false,
-            'margin.l': 36,
-            'margin.r': 10,
-            'margin.t': 12,
-            'margin.b': 40,
-            'xaxis.title.text': '',
-            'xaxis.tickformat': '',
-            'xaxis.tickformatstops': [
-              { dtickrange: [null, 86400000], value: '%H:%M<br>%m/%d' },
-              { dtickrange: [86400000, null], value: '%m/%d' }
-            ],
-            'xaxis.nticks': 6,
-            'xaxis.rangeslider.visible': true,
-            'yaxis.title.text': 'Parties',
-            ...rangeLayout(graph)
-          });
-        });
-      } else {
-        setHeight(740);
-        await ownUpdate(async () => {
-          if (traceIndices.length) await Plotly.restyle(graph, 'visible', desktopCurrentVisibility, traceIndices);
-          if (thisVersion !== renderVersion) return;
-          await Plotly.relayout(graph, {
-            'title.text': monthTitle,
-            'height': 740,
-            'showlegend': true,
-            'margin.l': 60,
-            'margin.r': 230,
-            'margin.t': 80,
-            'margin.b': 70,
-            'legend.orientation': 'v',
-            'legend.x': 1.02,
-            'legend.y': 1,
-            'xaxis.title.text': 'Time (KST)',
-            'xaxis.tickformat': '%m-%d %H:%M',
-            'xaxis.tickformatstops': [],
-            'xaxis.nticks': 0,
-            'xaxis.rangeslider.visible': true,
-            'yaxis.title.text': 'Parties Ahead in Queue',
-            ...rangeLayout(graph)
-          });
-        });
-      }
-      if (thisVersion === renderVersion) {
-        activeMode = mode;
-        renderRangeInfo(graph);
-        Plotly.Plots.resize(graph);
-        shell.style.visibility = 'visible';
-      }
-    } catch (error) {
-      console.error('Could not apply chart layout:', error);
-      shell.style.visibility = 'visible';
-    }
+    const id = idAt(e);
+    if (!id) return;
+    if (e.detail < 2) beforeClick = picked;
+    const now = [...selectedIds()];
+    pick(now.includes(id) ? now.filter((x) => x !== id) : [...now, id], false);
+  });
+  if (canHover) {
+    list.addEventListener("dblclick", (e) => {
+      const id = idAt(e);
+      if (!id) return;
+      const alone = Array.isArray(beforeClick) && beforeClick.length === 1 && beforeClick[0] === id;
+      if (alone && undoSolo) return pick(undoSolo, true);
+      if (!alone) undoSolo = beforeClick;
+      pick([id], true);
+    });
+    list.addEventListener("mouseover", (e) => setHot(idAt(e)));
+    list.addEventListener("mouseleave", () => setHot(""));
   }
-
-  async function selectRange(key) {
-    const graph = document.getElementById(graphId);
-    if (!window.Plotly || !graph?.data) return;
-    rangeKey = key;
-    markRangeButtons();
-    await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
-    renderRangeInfo(graph);
-  }
-
-  buttons.forEach(button => button.addEventListener('click', () => {
-    preference = button.dataset.pref;
-    try { localStorage.setItem('queue-layout-preference', preference); } catch (_) {}
-    applyMode();
+  const panel = document.getElementById("spots");
+  document.getElementById("more").addEventListener("click", () => panel.classList.add("open"));
+  document.querySelectorAll("button[data-pick]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.pick === "top") pickTop();
+    if (b.dataset.pick === "none") panel.classList.add("open"); // the next step is choosing from the list
+    pick(b.dataset.pick === "none" ? [] : b.dataset.pick, true);
   }));
 
-  if (rangeBar) rangeBar.addEventListener('click', event => {
-    const button = event.target.closest('button[data-range]');
-    if (button) selectRange(button.dataset.range);
+  const btn = document.getElementById("sort-btn");
+  const menu = document.getElementById("sort-menu");
+  const open = (yes) => {
+    menu.hidden = !yes;
+    btn.setAttribute("aria-expanded", yes);
+  };
+  btn.addEventListener("click", () => {
+    if (!menu.hidden) return open(false);
+    menu.replaceChildren(...Object.entries(SORTS).map(([key, [word, detail]]) => {
+      const b = node("button");
+      b.setAttribute("aria-pressed", key === sortBy);
+      b.append(node("span", "", key === sortBy ? "✓" : ""), node("span", "", word + ": " + detail));
+      b.addEventListener("click", () => {
+        sortBy = key;
+        remember();
+        sortRows();
+        update(true);
+        list.scrollTop = 0;
+        open(false);
+        btn.focus();
+      });
+      return b;
+    }));
+    open(true);
+    menu.querySelector('[aria-pressed="true"]').focus();
   });
-
-  if (chipLegend) chipLegend.addEventListener('click', async event => {
-    const chip = event.target.closest('.chip[data-trace]');
-    const graph = document.getElementById(graphId);
-    if (!chip || !window.Plotly || !graph?.data) return;
-    const index = Number(chip.dataset.trace);
-    mobileVisibility[index] = false;
-    updateLocationCheckboxes();
-    await setTraceVisible(graph, index, false);
+  document.addEventListener("click", (e) => { if (!e.target.closest("#sort-btn, #sort-menu")) open(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || menu.hidden) return;
+    open(false);
+    btn.focus();
   });
+}
 
-  if (locationList) locationList.addEventListener('change', async event => {
-    const input = event.target.closest('input[data-trace]');
-    if (!input) return;
-    const index = Number(input.dataset.trace);
-    if (!Number.isInteger(index) || index < 0 || index >= mobileVisibility.length) return;
-    mobileVisibility[index] = input.checked;
-    updateVisibleCount();
-    if (resolvedMode() !== 'mobile') return;
-    const graph = document.getElementById(graphId);
-    if (window.Plotly && graph?.data) await setTraceVisible(graph, index, input.checked);
-  });
+function setWin(win) {
+  currentWin = win;
+  document.querySelectorAll("button[data-win]").forEach((b) => b.classList.toggle("active", b.dataset.win === win));
+}
 
-  document.getElementById('show-all')?.addEventListener('click', async () => {
-    mobileVisibility = mobileVisibility.map(() => true);
-    updateLocationCheckboxes();
-    if (resolvedMode() === 'mobile') await applyMode();
-  });
+function spotLabel(id, name) {
+  return (name || "Spot") + " (" + id + ")";
+}
+function monthCsv(data) {
+  const ids = Object.keys(data.spots).sort((a, b) => a - b);
+  const lines = [["timestamp", ...ids]];
+  for (const ts of data.timestamps) lines.push([ts, ...ids.map((id) => data.spots[id].values[ts] ?? "")]);
+  return "\uFEFF" + lines.map((l) => l.join(",") + "\r\n").join("");
+}
 
-  document.getElementById('hide-all')?.addEventListener('click', async () => {
-    mobileVisibility = mobileVisibility.map(() => false);
-    updateLocationCheckboxes();
-    if (resolvedMode() === 'mobile') await applyMode();
-  });
+function downloadCsv() {
+  if (!currentData || !currentData.timestamps.length) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([monthCsv(currentData)], { type: "text/csv" }));
+  a.download = "queue_log_" + currentData.month + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
-  if (locationSearch) locationSearch.addEventListener('input', filterLocations);
-
-  if (media.addEventListener) media.addEventListener('change', () => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
-  else if (media.addListener) media.addListener(() => { if (preference === 'auto' && resolvedMode() !== activeMode) applyMode(); });
-  let resizeTimer = null;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      const graph = document.getElementById(graphId);
-      if (!window.Plotly || !graph?.data) return;
-      if (preference === 'auto' && resolvedMode() !== activeMode) applyMode();
-      else Plotly.Plots.resize(graph);
-    }, 120);
-  });
-
-  updateLocationCheckboxes();
-  // A zoom, pan or range-slider drag by the user: drop the preset and refit the y-axis.
-  function watchUserZoom(graph) {
-    graph.on('plotly_relayout', async event => {
-      if (ownRelayoutCount > 0) return;
-      const keys = Object.keys(event || {});
-      if (!keys.some(key => key.startsWith('xaxis'))) return;
-      rangeKey = event['xaxis.autorange'] ? 'all' : 'custom';
-      markRangeButtons();
-      await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
-      renderRangeInfo(graph);
-    });
-    // Legend clicks on desktop change which traces are shown; keep them and refit the y-axis.
-    graph.on('plotly_restyle', async () => {
-      if (ownRelayoutCount > 0) return;
-      if (resolvedMode() === 'desktop') {
-        desktopCurrentVisibility = graph.data.map(trace => trace.visible === undefined ? true : trace.visible);
-      }
-      await ownUpdate(() => Plotly.relayout(graph, rangeLayout(graph)));
-      renderRangeInfo(graph);
-    });
+function mobile() {
+  const mode = document.getElementById("mode").value;
+  return mode === "mobile" || mode === "auto" && matchMedia("(max-width:940px)").matches;
+}
+function expand(raw, start, end) {
+  const timestamps = raw.t.slice(start,end);
+  const spots = Object.create(null);
+  for (const [id,name,values] of raw.rows) {
+    const v = Object.create(null);
+    for (let j = start; j < end; j++) if (values[j] !== null) v[raw.t[j]] = values[j];
+    if (Object.keys(v).length) spots[id] = {spot_name:name, values:v};
   }
-  // Plotly's generated script may still be resolving its first render; wait for it.
-  function waitForGraph() {
-    const graph = document.getElementById(graphId);
-    if (window.Plotly && graph && graph.data && graph.on) { watchUserZoom(graph); applyMode(); }
-    else requestAnimationFrame(waitForGraph);
+  return {month:raw.month, complete:true, timestamps, spots};
+}
+async function start() {
+  const text = document.getElementById("snapshot").textContent;
+  const bytes = Uint8Array.from(atob(text), c=>c.charCodeAt(0));
+  const raw = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  historyTail = expand(raw,0,raw.offset);
+  currentData = expand(raw,raw.offset,raw.t.length);
+  const status = document.getElementById("status");
+  const when = Date.parse(raw.last);
+  function showStatus() {
+    const age = Date.now() - when;
+    status.textContent = (raw.latest ? "Last poll " : "Archived through ") + raw.last.slice(0,19).replace("T"," ") +
+      " KST" + (raw.latest && age > 75*60000 ? " · Snapshot may be stale" : "") + (!window.Plotly ? " · Chart library unavailable" : "");
   }
-  waitForGraph();
-})();
+  showStatus();
+  setInterval(showStatus,60000);
+  const menu = document.getElementById("month-select");
+  for (const m of raw.months.slice().reverse()) menu.add(new Option(m,m));
+  menu.value = raw.month;
+  menu.onchange = () => location.href = "queue_trends_" + menu.value + ".html";
+  const mode = document.getElementById("mode");
+  try { mode.value = localStorage.getItem("queue.mode") || "auto"; } catch {}
+  document.body.dataset.mode = mode.value;
+  mode.onchange = () => {
+    document.body.dataset.mode = mode.value;
+    try { localStorage.setItem("queue.mode",mode.value); } catch {}
+    renderChart(true);
+  };
+  document.querySelectorAll("[data-win]").forEach(b => b.onclick = () => { setWin(b.dataset.win); renderChart(false); });
+  document.getElementById("csv-btn").onclick = downloadCsv;
+  const closed = raw.rows.filter(([id,n,v]) => raw.regular && v.length >= 1008 && v.slice(-1008).every(x => x === -2));
+  if (closed.length) {
+    document.querySelector("#closures div").textContent = closed.map(([id,n])=>spotLabel(id,n)).join(", ");
+    document.getElementById("closures").hidden = false;
+  }
+  setupList();
+  await renderChart(false);
+  if (raw.latest && /^https?:$/.test(location.protocol)) {
+    // HEAD to the same static origin only. Historical pages never poll a live API.
+    let etag;
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(location.href, {method:"HEAD",cache:"no-cache"});
+        if (!res.ok) return;
+        const next = res.headers.get("etag") || res.headers.get("last-modified");
+        if (etag && next && next !== etag) location.reload();
+        etag = next;
+      } catch {}
+    }
+    check();
+    setInterval(check, 600000);
+  }
+}
+addEventListener("DOMContentLoaded",()=>start().catch(e=>{
+  const msg = document.getElementById("msg");
+  msg.style.display = "block";
+  msg.textContent = "Could not open this snapshot. Use an up-to-date browser with gzip support.";
+  console.error(e);
+}));
 </script>
 </body>
 </html>
